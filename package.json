@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "prestart": "node scripts/tax-season/check.mjs",
-    "start": "ng serve",
+    "start": "node scripts/dev.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false && npm run test:scripts",
