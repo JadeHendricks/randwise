@@ -1,8 +1,12 @@
 // Small text helpers for reading numbers out of SARS and SARB pages.
 
-/** Non-breaking, narrow non-breaking and thin spaces become a plain space; runs collapse. */
+/**
+ * Non-breaking, narrow non-breaking and thin spaces become a plain space; runs collapse.
+ * Zero-width characters, which SARS pages carry inside cells, are dropped.
+ */
 export function norm(text) {
   return String(text ?? '')
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
     .replace(/[\u00a0\u202f\u2009]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

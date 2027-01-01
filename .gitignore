@@ -10,6 +10,7 @@ coverage/
 Thumbs.db
 .idea/
 scripts/tax-season/last-report.md
+scripts/live-data/.cache/
 
 # Angular scaffold
 /out-tsc

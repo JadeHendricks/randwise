@@ -301,3 +301,34 @@ describe('fields without an HTML source', () => {
     expect(Object.keys(extract(fixturePages(), 2028).extracted)).toHaveLength(12);
   });
 });
+
+describe('shapes seen on the live pages', () => {
+  it('reads a first bracket row worded "Not exceeding"', () => {
+    const html = page(`
+      <h2>2027 tax year (1 March 2026 - 28 February 2027)</h2>
+      <table>
+        <tr><th>Taxable income (R)</th><th>Rates of tax (R)</th></tr>
+        <tr><td>Not exceeding R100 000</td><td>10% of taxable income</td></tr>
+        <tr><td>100 001 and above</td><td>10 000 + 20% of taxable income above 100 000</td></tr>
+      </table>`);
+    const { extracted } = extract({ individuals: html }, 2027);
+    expect(extracted.incomeTaxBrackets.value[0]).toEqual({
+      above: 0,
+      upTo: 100000,
+      base: 0,
+      rate: 0.1,
+    });
+  });
+
+  it('ignores zero-width characters in cells', () => {
+    const html = page(`
+      <table>
+        <tr><th>&#8203;Per month (R)</th><th>2027&#8203;</th></tr>
+        <tr><td>&#8203;For the taxpayer; or for a dependant</td><td>R376</td></tr>
+        <tr><td>For the taxpayer and one dependant</td><td>R752</td></tr>
+        <tr><td>For each additional dependant</td><td>R254&#8203;</td></tr>
+      </table>`);
+    const { extracted } = extract({ medicalCredits: html }, 2027);
+    expect(extracted.medicalCredits.value).toEqual(previous.medicalCredits.value);
+  });
+});

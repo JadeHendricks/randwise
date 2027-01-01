@@ -25,7 +25,7 @@ Requirements: Node `^24.15` and npm.
 
 ```
 npm install
-npm start     # dev server at http://localhost:4200
+npm start     # dev server at http://localhost:4200, plus the live data helper
 ```
 
 `npm start` runs a `prestart` tax-season data check (`scripts/tax-season/check.mjs`) before the dev
@@ -33,6 +33,9 @@ server. It refreshes the local SARB rates file if it is more than 7 days old and
 season, drafts next year's tax file. It only reads public SARS/SARB pages and only rewrites local
 JSON; if it cannot reach them it warns and carries on without blocking the server. Full detail is in
 [How the data updates each tax season](#how-the-data-updates-each-tax-season).
+
+It then starts two processes: the Angular dev server and the [live data helper](#live-data-helper).
+Extra arguments go to `ng serve`, for example `npm start -- --port 4400`.
 
 Other commands:
 
@@ -132,9 +135,23 @@ Tax rules and interest rates are plain JSON, checked at startup. Nothing is fetc
 - Default planning assumptions are derived from the rates: inflation is CPI, cash return is the repo rate, and the growth portfolio is CPI plus 5 percentage points. They are labelled as assumptions and listed read-only in the badge panel.
 - The header badge shows the tax year, when it was verified and the rates date, with a status chip (Verified, Verified (auto), Draft, Out of date or Unavailable). It opens a panel with the period, sources, carried-forward fields, rates and assumptions. The banner under the header warns about invalid data (alert), draft data and an ended tax year (status). Dismissing a notice lasts until the page reloads.
 
+## Live data helper
+
+`scripts/live-data/server.mjs` listens on `127.0.0.1:4300` and answers `GET /api/live-data`; the dev
+server passes `/api` to it (`proxy.conf.json`). It reads the SARS pages and the SARB endpoint, runs
+the same extractors and checks as the scout, and builds the result in memory. **It never changes the
+app's data files.** The app does not use the result yet.
+
+- The answer is `{ taxYears, rates, checkedAt, source, notes }`. `source` is `live` or `cache`.
+- A value it could not confirm holds the bundled one with `carriedForward: true`, and `notes` says
+  why. `rates` is `null` when SARB could not be read.
+- The current tax year is always included; next year from 20 February, once SARS publishes its brackets.
+- Answers are cached for 6 hours in memory and in `scripts/live-data/.cache/` (gitignored). Offline,
+  an older cached answer is served. Delete that folder to force a fresh read.
+
 ## How the data updates each tax season
 
-The app never fetches data itself. Two Node scripts in `scripts/tax-season` update the local JSON files for you. Every statement here matches the scripts, so read the [privacy](#privacy) section first if the automation concerns you.
+The browser app never reads SARS or SARB itself. Two Node scripts in `scripts/tax-season` update the local JSON files for you. Every statement here matches the scripts, so read the [privacy](#privacy) section first if the automation concerns you.
 
 ### On `npm start`
 
