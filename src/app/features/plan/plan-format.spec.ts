@@ -38,7 +38,7 @@ describe('CALCULATOR_LABELS', () => {
     expect(CALCULATOR_LABELS).toEqual({
       pay: 'Open in Pay',
       ra: 'Open in Retirement annuity',
-      retire: 'Open in Retire at 55',
+      retire: 'Open in Retirement',
       budget: 'Open in Budget',
       journey: 'Open in Journey',
     });

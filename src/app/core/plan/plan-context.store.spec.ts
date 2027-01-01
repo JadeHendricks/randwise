@@ -73,7 +73,7 @@ describe('PlanContextStore', () => {
       expect(plan.ra().grossMonthly).toBe(30_000);
     });
 
-    it('sends the Salary figures to Retire at 55 and leaves RA alone', () => {
+    it('sends the Salary figures to Retirement and leaves RA alone', () => {
       const { plan, salary } = setup();
       salary.update({ amount: 40_000 });
       expect(plan.sendFromSalary('retire')).toBe(true);
@@ -106,7 +106,7 @@ describe('PlanContextStore', () => {
   });
 
   describe('sendFromRa', () => {
-    it('sends the salary side and the contribution plan to Retire at 55', () => {
+    it('sends the salary side and the contribution plan to Retirement', () => {
       const { plan } = setup();
       plan.updateRa({
         grossMonthly: 50_000,
@@ -803,7 +803,7 @@ describe('PlanContextStore', () => {
       expect(plan.journey()).toMatchObject({ tfsaTopUpMonthly: 1_000, refundMode: 'refund' });
     });
 
-    it('Retire at 55 to Budget carries the solved contribution as the RA line', () => {
+    it('Retirement to Budget carries the solved contribution as the RA line', () => {
       const { plan } = setup();
       plan.updateRetire({ startingBalance: 0, retirementAge: 55 });
       expect(plan.sendFromRetire('budget')).toBe(true);
@@ -811,7 +811,7 @@ describe('PlanContextStore', () => {
       expect(budgetLines(plan)?.ra.monthly).toBe(46_864.26);
     });
 
-    it('Retire at 55 to Journey carries the solved contribution and the plan figures', () => {
+    it('Retirement to Journey carries the solved contribution and the plan figures', () => {
       const { plan } = setup();
       plan.updateRetire({ startingBalance: 0, retirementAge: 55 });
       expect(plan.sendFromRetire('journey')).toBe(true);
@@ -826,7 +826,7 @@ describe('PlanContextStore', () => {
       });
     });
 
-    it('Budget to RA and Retire at 55 carry the budget income and the RA line', () => {
+    it('Budget to RA and Retirement carry the budget income and the RA line', () => {
       const { plan } = setup();
       plan.updateBudgetIncome({ amount: 50_000, age: 40 });
       // 50 000 gross -> take-home 38 747.30 -> savings 20% -> RA 30%: 38 747.30 x 0.2 x 0.3 = 2 324.838.
@@ -868,7 +868,7 @@ describe('PlanContextStore', () => {
       expect(plan.journey().contributionMonthly).toBe(2_000);
     });
 
-    it('Journey to RA and Retire at 55 carry the salary side and the six RA values', () => {
+    it('Journey to RA and Retirement carry the salary side and the six RA values', () => {
       const { plan } = setup();
       plan.updateJourney(RA_PLAN);
       expect(plan.sendFromJourney('ra')).toBe(true);
@@ -1086,7 +1086,7 @@ describe('PlanContextStore', () => {
       expect(plan.ra().contributionMonthly).not.toBe(8_250);
     });
 
-    it('sends to Retire at 55 with source plan, and Undo restores', () => {
+    it('sends to Retirement with source plan, and Undo restores', () => {
       const { plan } = setup();
       plan.send('retire', 'plan', { ...salaryValues, contributionMonthly: 5_000 });
       expect(plan.retireFrom()).toBe('plan');

@@ -233,7 +233,7 @@ describe('JourneyPage', () => {
     const { root } = await render();
     const targets = Array.from(root.querySelectorAll('.rw-send-to__target')).map((el) => text(el));
     expect(targets.some((label) => label.startsWith('Retirement annuity'))).toBe(true);
-    expect(targets.some((label) => label.startsWith('Retire at 55'))).toBe(true);
+    expect(targets.some((label) => label.startsWith('Retirement'))).toBe(true);
     expect(targets.some((label) => label.startsWith('Budget'))).toBe(true);
     expect(targets.some((label) => label.startsWith('Journey'))).toBe(false);
   });

@@ -151,3 +151,5 @@ export type {
 } from './journey';
 export { SCENARIO_SPREAD, monthlyRate, netOfFee } from './rates';
 export { indexTaxTables } from './tax-tables';
+export { additionalMedicalCredit, taxPosition } from './tax-position';
+export type { TaxPosition, TaxPositionInput, TaxPositionRules } from './tax-position';

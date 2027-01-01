@@ -1,0 +1,38 @@
+// Organism: the whole-year tax card.
+.rw-tax-year-summary {
+  display: block;
+
+  &__title {
+    font-size: var(--rw-text-lg);
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--rw-space-2);
+    margin: var(--rw-space-4) 0 0;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--rw-space-4);
+  }
+
+  &__value {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--rw-weight-bold);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  &__note {
+    margin-block-start: var(--rw-space-4);
+    padding: var(--rw-space-3);
+    border: 1px solid var(--rw-color-warning-border);
+    border-radius: var(--rw-radius-md);
+    background: var(--rw-color-warning-surface);
+    color: var(--rw-color-warning-text);
+    font-size: var(--rw-text-sm);
+  }
+}

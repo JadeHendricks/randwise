@@ -71,9 +71,12 @@ interface TableRow {
  * The Salary page. Every figure comes from the shared SalaryEstimator; this component only
  * rounds and formats engine results for display and sends edits to SalaryInputsStore.
  */
+import { TaxYearSummary } from '../../shared/organisms/tax-year-summary/tax-year-summary';
+
 @Component({
   selector: 'rw-pay-page',
   imports: [
+    TaxYearSummary,
     AmountField,
     BreakdownBar,
     Button,

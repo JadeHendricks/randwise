@@ -49,7 +49,7 @@ describe('SendTo', () => {
     );
     expect(buttons().map((b) => normaliseSpaces(b.textContent))).toEqual([
       'Retirement annuity',
-      'Retire at 55',
+      'Retirement',
       'Budget',
       'Journey',
     ]);
@@ -114,7 +114,7 @@ describe('SendTo', () => {
   it('leaves out the excluded target', async () => {
     const { buttons } = await render({ exclude: 'ra' });
     expect(buttons().map((b) => normaliseSpaces(b.textContent))).toEqual([
-      'Retire at 55',
+      'Retirement',
       'Budget',
       'Journey',
     ]);

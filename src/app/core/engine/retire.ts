@@ -16,7 +16,7 @@ import { rebates } from './rebates';
 import { type TaxBracket, type TaxTables, indexTaxTables } from './tax-tables';
 
 /**
- * Retire at 55 engine: the income a goal needs, the capital that buys it, the lump sum, the
+ * Retirement engine: the income a goal needs, the capital that buys it, the lump sum, the
  * contribution or return that gets there, and a year-by-year retirement phase.
  *
  * Everything here is full precision and pure; callers round with `roundRand` only for display.
@@ -567,7 +567,7 @@ export interface RetireResult {
 }
 
 /**
- * The whole Retire at 55 plan: inflate the net goal to retirement, gross it up for tax at the
+ * The whole Retirement plan: inflate the net goal to retirement, gross it up for tax at the
  * retirement age, buy it with a living annuity, add the lump sum, then solve the contribution and
  * the return that reach that capital, and model both the plan and the current path in retirement.
  * RangeError when `retireIssues` is not empty (it lists them) or a figure is invalid.

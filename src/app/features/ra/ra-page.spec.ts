@@ -267,10 +267,10 @@ describe('RaPage', () => {
     expect(root.querySelector('rw-handoff-chip')).toBeNull();
   });
 
-  it('offers Retire at 55, Budget and Journey as live targets and no RA target', async () => {
+  it('offers Retirement, Budget and Journey as live targets and no RA target', async () => {
     const { root } = await render();
     const targets = Array.from(root.querySelectorAll('.rw-send-to__target')).map((t) => text(t));
-    expect(targets).toEqual(['Retire at 55', 'Budget', 'Journey']);
+    expect(targets).toEqual(['Retirement', 'Budget', 'Journey']);
     for (const target of Array.from(root.querySelectorAll('.rw-send-to__target'))) {
       expect(target.hasAttribute('aria-disabled')).toBe(false);
     }

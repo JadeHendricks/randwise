@@ -55,7 +55,7 @@ describe('Handoffs into the Journey and out of it', () => {
 
   async function sendTo(harness: RouterTestingHarness, label: string) {
     const target = Array.from(rootOf(harness).querySelectorAll('rw-send-to button')).find((b) =>
-      text(b).startsWith(label),
+      label === 'Retirement' ? text(b) === label : text(b).startsWith(label),
     ) as HTMLButtonElement | undefined;
     if (!target) throw new Error(`no send-to target "${label}"`);
     target.click();
@@ -104,14 +104,14 @@ describe('Handoffs into the Journey and out of it', () => {
     expect(field(root, 'RA balance today').value).toBe('100000');
   });
 
-  it('Retire at 55 to Journey copies the solved contribution and shows From Retire at 55', async () => {
+  it('Retirement to Journey copies the solved contribution and shows From Retirement', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/retire');
     await sendTo(harness, 'Journey');
 
     const root = rootOf(harness);
     expect(TestBed.inject(Router).url).toBe('/journey');
-    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Retire at 55');
+    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Retirement');
     expect(field(root, 'Monthly RA contribution now').value).toBe('46864.26');
   });
 
@@ -143,12 +143,12 @@ describe('Handoffs into the Journey and out of it', () => {
     expect(field(root, 'Extra RA contribution per month').value).toBe('2000');
   });
 
-  it('Journey to Retire at 55 sets the contribution and shows From Journey', async () => {
+  it('Journey to Retirement sets the contribution and shows From Journey', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/journey');
     await type(harness, 'Monthly RA contribution now', 3_000);
     await type(harness, 'RA balance today', 50_000);
-    await sendTo(harness, 'Retire at 55');
+    await sendTo(harness, 'Retirement');
 
     const root = rootOf(harness);
     expect(TestBed.inject(Router).url).toBe('/retire');

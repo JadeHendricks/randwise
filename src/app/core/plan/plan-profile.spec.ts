@@ -83,10 +83,10 @@ describe('raHandoffFrom', () => {
 });
 
 describe('SEND_TARGETS', () => {
-  it('lists RA, Retire at 55, Budget and Journey, each with a route', () => {
+  it('lists RA, Retirement, Budget and Journey, each with a route', () => {
     expect(SEND_TARGETS.map((t) => [t.id, t.label, t.route])).toEqual([
       ['ra', 'Retirement annuity', '/ra'],
-      ['retire', 'Retire at 55', '/retire'],
+      ['retire', 'Retirement', '/retire'],
       ['budget', 'Budget', '/budget'],
       ['journey', 'Journey', '/journey'],
     ]);
@@ -96,7 +96,7 @@ describe('SEND_TARGETS', () => {
     expect(HANDOFF_SOURCE_LABELS).toEqual({
       salary: 'Salary',
       ra: 'RA',
-      retire: 'Retire at 55',
+      retire: 'Retirement',
       budget: 'Budget',
       journey: 'Journey',
       plan: 'Plan',

@@ -12,7 +12,7 @@ import { RetirePage } from './retire-page';
 // Pinned so the bundled 2027 file is the year in use (the fixture UIF ceiling is fake).
 const TODAY_PINNED = new Date(2026, 9, 22);
 
-describe('RA, Retire at 55 and Pay handoffs', () => {
+describe('RA, Retirement and Pay handoffs', () => {
   let fake: FakeMatchMedia;
 
   beforeEach(() => {
@@ -51,7 +51,7 @@ describe('RA, Retire at 55 and Pay handoffs', () => {
 
   async function sendTo(harness: RouterTestingHarness, label: string) {
     const target = Array.from(rootOf(harness).querySelectorAll('rw-send-to button')).find((b) =>
-      text(b).startsWith(label),
+      label === 'Retirement' ? text(b) === label : text(b).startsWith(label),
     ) as HTMLButtonElement | undefined;
     if (!target) throw new Error(`no send-to target "${label}"`);
     target.click();
@@ -68,7 +68,7 @@ describe('RA, Retire at 55 and Pay handoffs', () => {
     await harness.navigateByUrl('/ra');
     await type(harness, 'Extra RA contribution per month', 3_000);
     await type(harness, 'RA balance today', 100_000);
-    await sendTo(harness, 'Retire at 55');
+    await sendTo(harness, 'Retirement');
 
     const root = rootOf(harness);
     expect(TestBed.inject(Router).url).toBe('/retire');
@@ -83,7 +83,7 @@ describe('RA, Retire at 55 and Pay handoffs', () => {
     expect(root.querySelector('rw-handoff-chip')).toBeNull();
   });
 
-  it('Retire to RA sets the solved contribution, shows From Retire at 55, and Undo restores it', async () => {
+  it('Retire to RA sets the solved contribution, shows From Retirement, and Undo restores it', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/retire');
     await sendTo(harness, 'Retirement annuity');
@@ -91,7 +91,7 @@ describe('RA, Retire at 55 and Pay handoffs', () => {
     const root = rootOf(harness);
     expect(TestBed.inject(Router).url).toBe('/ra');
     expect(TestBed.inject(PlanContextStore).raFrom()).toBe('retire');
-    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Retire at 55');
+    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Retirement');
     expect(field(root, 'Extra RA contribution per month').value).toBe('46864.26');
     // 46 864.26 x 970.056777 (the balance factor of R1 a month over 20 years) = 45 460 993.013
     expect(text(root.querySelector('.ra__hero .rw-money__figure'))).toBe('R 45 460 993,01');
@@ -101,11 +101,11 @@ describe('RA, Retire at 55 and Pay handoffs', () => {
     expect(root.querySelector('rw-handoff-chip')).toBeNull();
   });
 
-  it('Pay to Retire at 55 carries the Salary figures and shows From Salary', async () => {
+  it('Pay to Retirement carries the Salary figures and shows From Salary', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/pay');
     await type(harness, 'Age at the end of the tax year', 40);
-    await sendTo(harness, 'Retire at 55');
+    await sendTo(harness, 'Retirement');
 
     const root = rootOf(harness);
     expect(TestBed.inject(Router).url).toBe('/retire');

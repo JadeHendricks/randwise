@@ -127,7 +127,7 @@ function isUntouched(slice: { planEdited: boolean; profile: unknown; from: unkno
   return !slice.planEdited && slice.profile === null && slice.from === null;
 }
 
-/** The six RA plan values that RA, Retire at 55 and Journey all share, for a handoff. */
+/** The six RA plan values that RA, Retirement and Journey all share, for a handoff. */
 function raPlanKeys(inputs: RaPlanFields): RaPlanFields {
   return {
     contributionMonthly: inputs.contributionMonthly,
@@ -166,7 +166,7 @@ export interface PlanOutputs {
 }
 
 /**
- * What the dashboard (and later Journey) reads from Retire at 55. Full precision; round at the
+ * What the dashboard (and later Journey) reads from Retirement. Full precision; round at the
  * edge. It is a separate computed, not a key of `PlanOutputs`, so the RA outputs shape stays put.
  */
 export interface RetireOutputs {
@@ -208,7 +208,7 @@ type Handoffs = { readonly [T in HandoffTarget]?: Handoff<T> };
 
 /**
  * The one place calculators share figures. It reads the Salary situation, carries "Send to"
- * handoffs, and holds each calculator's slice (RA, Retire at 55 and Budget). The slice logic lives
+ * handoffs, and holds each calculator's slice (RA, Retirement and Budget). The slice logic lives
  * in pure files under `core/ra`, `core/retire` and `core/budget`, so this store is only wiring. The
  * slices are kept for the tab's session; pending handoffs are not, because their values are already
  * in the slices.
@@ -360,14 +360,14 @@ export class PlanContextStore {
     },
   });
 
-  /** The inputs the Retire at 55 page works from: the Salary profile live until overridden. */
+  /** The inputs the Retirement page works from: the Salary profile live until overridden. */
   readonly retire = computed<RetireInputs>(() =>
     effectiveRetireInputs(this.retireSlice(), raHandoffFrom(this.profile())),
   );
   /** Who sent the figures in use, for the "From ..." chip. */
   readonly retireFrom = computed<HandoffSource | null>(() => this.retireSlice().from);
   readonly retireCanUndo = computed(() => this.retireSlice().undo !== null);
-  /** True while the Retire at 55 figures are the untouched example. */
+  /** True while the Retirement figures are the untouched example. */
   readonly retireIsExample = computed(() => {
     const slice = this.retireSlice();
     return !this.person.isSetUp() && isUntouched(slice);
@@ -603,7 +603,7 @@ export class PlanContextStore {
   }
 
   /**
-   * Sends the current Salary figures to RA, Retire at 55, Budget or Journey. Returns false, and
+   * Sends the current Salary figures to RA, Retirement, Budget or Journey. Returns false, and
    * changes nothing, for any other id.
    */
   sendFromSalary(target: SendTargetId): boolean {
@@ -629,7 +629,7 @@ export class PlanContextStore {
   }
 
   /**
-   * Sends the RA figures (the salary side and the contribution plan) to Retire at 55 or Journey,
+   * Sends the RA figures (the salary side and the contribution plan) to Retirement or Journey,
    * or the contribution as the Budget's RA line. Returns false, and changes nothing, for any
    * other id.
    */
@@ -654,7 +654,7 @@ export class PlanContextStore {
   }
 
   /**
-   * Sends the Retire at 55 figures to the RA calculator, Budget or Journey, with the contribution
+   * Sends the Retirement figures to the RA calculator, Budget or Journey, with the contribution
    * a month that the plan needs (rounded to the cent), or the current one when there is no
    * result. Returns false, and changes nothing, for any other id.
    */
@@ -673,7 +673,7 @@ export class PlanContextStore {
   }
 
   /**
-   * Sends the Budget figures to RA, Retire at 55 or Journey. The salary side is the Budget's own
+   * Sends the Budget figures to RA, Retirement or Journey. The salary side is the Budget's own
    * income; the RA line (and, for the Journey, the TFSA line, the TFSA contributions made so far
    * and a note about the budget) travel with it. Returns false, and changes nothing, for any
    * other id.
@@ -705,7 +705,7 @@ export class PlanContextStore {
   }
 
   /**
-   * Sends the Journey figures to RA or Retire at 55 (the salary side and the RA plan), or to the
+   * Sends the Journey figures to RA or Retirement (the salary side and the RA plan), or to the
    * Budget (the RA contribution, the TFSA top-up and the TFSA contributions made so far). Returns
    * false, and changes nothing, for any other id.
    */

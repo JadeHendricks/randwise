@@ -209,7 +209,7 @@ describe('Opening a plan step in its calculator', () => {
   });
 
   describe('a retire profile (R50 000 a month at 55, R5 000 to invest)', () => {
-    it('opens Retire at 55 with the plan values, shows From Plan, and Undo restores them', async () => {
+    it('opens Retirement with the plan values, shows From Plan, and Undo restores them', async () => {
       const { harness } = await start(RETIRE_PROFILE);
       const labels = [
         'Monthly RA contribution now',

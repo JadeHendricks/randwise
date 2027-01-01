@@ -338,7 +338,7 @@ export class BudgetPage {
 
   /**
    * The cap for one line: the shared cap, or the line's own amount when a handoff sent more (for
-   * example the RA line from Retire at 55), so the field never shows a value above its max.
+   * example the RA line from Retirement), so the field never shows a value above its max.
    */
   protected lineMaxFor(amount: number): number {
     return Math.max(this.lineMax(), Math.ceil(roundRand(amount) / 1_000) * 1_000);

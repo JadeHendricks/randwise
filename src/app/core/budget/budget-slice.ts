@@ -67,7 +67,7 @@ export function freshBudgetSlice(): BudgetSlice {
  * - A new handoff: the income and any sent lines are replaced by the sent values, and the
  *   pre-handoff state is remembered for Undo. Other deductions are the exception: only a send that
  *   carries them (Salary) replaces them; any other send keeps what the Budget was using, so a
- *   round trip through Journey, RA or Retire at 55 does not change take-home.
+ *   round trip through Journey, RA or Retirement does not change take-home.
  * - Handoff dismissed: the chip and the Undo go, the values stay.
  */
 export function nextBudgetSlice(

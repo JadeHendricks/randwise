@@ -2,7 +2,7 @@ import { formatRand } from '../../shared/format/format-rand';
 import { ReportModel, ReportRow, percentPoints, rand, text } from '../../core/pdf/report-model';
 import { ProfileInputs, profileRows } from '../profile-report';
 
-/** The Retire at 55 inputs the report lists. The context store's `RetireInputs` is assignable. */
+/** The Retirement inputs the report lists. The context store's `RetireInputs` is assignable. */
 export interface RetireReportInputs extends ProfileInputs {
   readonly goalNetMonthly: number;
   readonly retirementAge: number;
@@ -55,7 +55,7 @@ export interface RetireReportResult {
 
 const yesNo = (value: boolean): string => (value ? 'Yes' : 'No');
 
-/** Formats the Retire at 55 page's existing results. Every number comes from `result`. */
+/** Formats the Retirement page's existing results. Every number comes from `result`. */
 export function buildRetireReport(
   inputs: RetireReportInputs,
   result: RetireReportResult,

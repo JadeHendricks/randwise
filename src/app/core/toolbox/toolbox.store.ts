@@ -130,7 +130,11 @@ export class ToolboxStore {
 
   private twoPotFromProfile(): Partial<TwoPotInputs> {
     const p = this.mine();
-    return p ? { yearsToRetirement: Math.max(0, p.retirementAge - p.age) } : {};
+    if (!p) return {};
+    return {
+      yearsToRetirement: Math.max(0, p.retirementAge - p.age),
+      ...(p.raSavingsPot > 0 ? { withdrawal: Math.min(20_000, p.raSavingsPot) } : {}),
+    };
   }
 
   private investmentFromProfile(): Partial<InvestmentInputs> {
@@ -246,6 +250,8 @@ export class ToolboxStore {
   readonly twoPotIsExample = computed(
     () => !this.mine() && Object.keys(this.twoPotOverrides()).length === 0,
   );
+  /** What the profile says is in the savings pot; null without a profile. */
+  readonly savingsPot = computed(() => this.mine()?.raSavingsPot ?? null);
   readonly twoPotWhatIf = computed(
     () => !!this.mine() && Object.keys(this.twoPotOverrides()).length > 0,
   );

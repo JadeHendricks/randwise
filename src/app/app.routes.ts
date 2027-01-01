@@ -34,8 +34,8 @@ export const routes: Routes = [
   },
   {
     path: 'retire',
-    title: 'Retire at 55 · Randwise',
-    data: { heading: 'Retire at 55' },
+    title: 'Retirement · Randwise',
+    data: { heading: 'Retirement' },
     loadComponent: () => import('./features/retire/retire-page').then((m) => m.RetirePage),
   },
   {

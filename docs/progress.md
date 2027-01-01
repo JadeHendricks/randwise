@@ -48,3 +48,17 @@
 - Tax brackets, rebates and medical credits rise with inflation in later years (profile setting).
 - Return scenarios 2 points either side: a band on the RA chart and a range on Retirement.
 - TFSA vs taxable shows today's rand and the penalty for over-contributing.
+
+## Task 8: projection accuracy (done)
+
+- Yearly fees in RA, Retirement, Journey and TFSA vs taxable.
+- Tax brackets, rebates and medical credits rise with inflation in later years (profile setting).
+- Return scenarios 2 points either side: a band on the RA chart and a range on Retirement.
+- TFSA vs taxable shows today's rand and the penalty for over-contributing.
+
+## Task 9: tax accuracy (done)
+
+- Pay shows a "Your full tax year" card: bonus tax, side, rental and interest income, the s6B
+  credit and a provisional tax warning.
+- Two-pot starts from the profile's savings pot and says when a withdrawal is too large.
+- "Retire at 55" is now "Retirement" (the route is still `/retire`).
