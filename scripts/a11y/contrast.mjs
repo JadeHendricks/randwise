@@ -8,7 +8,7 @@
 //   frames is always also given as text (number input, "x% used", progress text), and the fill
 //   is measured against it by the chart colours below.
 // - --rw-chart-grid and the --rw-chart-area* fills are decorative too.
-// - Glass borders (--rw-color-border-glass) only decorate card edges. Control boundaries use
+// - Glass borders (--rw-color-border-card) only decorate card edges. Control boundaries use
 //   --rw-color-border-control instead.
 // - A rw-card variant="dark" must not hold links, buttons or inputs, and no chart may sit on
 //   it: in the light theme the focus ring measures 1.21:1 there and the light chart colours
@@ -133,7 +133,7 @@ export function contrastRatio(foreground, background) {
 export const HERO_MUTED_GUARD = 'hero-muted';
 const TEXT = 4.5;
 const NON_TEXT = 3;
-const STATUSES = ['success', 'warning', 'danger'];
+const STATUSES = ['success', 'warning', 'danger', 'info'];
 const CHARTS = ['accent', 'sun', 'sky', 'rose', 'violet', 'muted'];
 
 /**
@@ -144,13 +144,13 @@ function surfaces(theme) {
   const colour = (name) => parseColor(theme[name]);
   const start = colour('--rw-color-bg-start');
   const end = colour('--rw-color-bg-end');
-  const glass = colour('--rw-color-surface-glass');
+  const glass = colour('--rw-color-surface-card');
   return {
     solid: colour('--rw-color-surface-solid'),
     'bg-start': start,
     'bg-end': end,
-    'glass/bg-start': composite(glass, start),
-    'glass/bg-end': composite(glass, end),
+    'card/bg-start': composite(glass, start),
+    'card/bg-end': composite(glass, end),
   };
 }
 
@@ -184,6 +184,7 @@ export function measureTheme(theme) {
     add(name, theme[fgToken], bgToken.replace('--rw-color-', ''), ratioOf(bgToken), min, guard);
   };
   pair('on-ink', '--rw-color-on-ink', '--rw-color-ink', TEXT);
+  pair('on-accent', '--rw-color-on-accent', '--rw-color-accent', TEXT);
   pair('on-hero', '--rw-color-on-hero', '--rw-color-hero', TEXT);
   pair('on-hero', '--rw-color-on-hero', '--rw-color-hero-end', TEXT);
   // Muted text is dimmer than on-hero and can miss 4.5:1 on the dark hero. No muted text sits in a

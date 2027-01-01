@@ -1,6 +1,6 @@
 @use 'mixins';
 
-// Atom: button. Black pill primary, glass secondary, ghost.
+// Atom: button. Accent primary, outlined secondary, ghost.
 .rw-button {
   @include mixins.pill-button-base;
 
@@ -34,8 +34,8 @@
   }
 
   &--primary {
-    background: var(--rw-color-ink);
-    color: var(--rw-color-on-ink);
+    background: var(--rw-color-accent);
+    color: var(--rw-color-on-accent);
     box-shadow: var(--rw-shadow-sm);
 
     &:hover {
@@ -53,7 +53,7 @@
   }
 
   &--secondary {
-    @include mixins.glass-surface;
+    @include mixins.card-surface;
     color: var(--rw-color-text);
     border-color: var(--rw-color-border-strong);
     box-shadow: var(--rw-shadow-sm);

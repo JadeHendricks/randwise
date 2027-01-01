@@ -3,7 +3,7 @@
 // Narrowest mobile nav item; wide enough for the word Dashboard.
 $item-min-width: 64px;
 
-// Organism: icon rail. Floating glass rail on desktop, bottom bar on mobile.
+// Organism: icon rail. Grouped rail on desktop, bottom bar on mobile.
 .rw-icon-rail {
   position: fixed;
   top: var(--rw-space-4);
@@ -13,7 +13,7 @@ $item-min-width: 64px;
   display: block;
   width: calc(var(--rw-rail-width) - var(--rw-space-4));
   border-radius: var(--rw-radius-xl);
-  @include mixins.glass-surface;
+  @include mixins.card-surface;
 
   @include mixins.below(mobile) {
     inset: auto 0 0;
@@ -27,7 +27,7 @@ $item-min-width: 64px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--rw-space-4);
+    gap: var(--rw-space-3);
     height: 100%;
     padding: var(--rw-space-4) var(--rw-space-1);
     overflow-y: auto;
@@ -51,9 +51,8 @@ $item-min-width: 64px;
     width: 44px;
     height: 44px;
     border-radius: var(--rw-radius-md);
-    background: var(--rw-color-hero);
-    color: var(--rw-color-on-hero);
-    box-shadow: 0 0 20px var(--rw-color-glow);
+    background: var(--rw-color-accent);
+    color: var(--rw-color-on-accent);
     font-size: var(--rw-text-lg);
     font-weight: var(--rw-weight-bold);
 
@@ -94,6 +93,24 @@ $item-min-width: 64px;
     }
   }
 
+  // Group headings help on the tall rail; the bottom bar has no room for them.
+  &__group {
+    display: block;
+    margin-block: var(--rw-space-2) var(--rw-space-1);
+    padding-block-start: var(--rw-space-2);
+    border-block-start: 1px solid var(--rw-color-border-card);
+    color: var(--rw-color-text-muted);
+    font-size: 0.625rem;
+    font-weight: var(--rw-weight-bold);
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+
+    @include mixins.below(mobile) {
+      display: none;
+    }
+  }
+
   &__link {
     display: flex;
     flex-direction: column;
@@ -131,13 +148,12 @@ $item-min-width: 64px;
     }
 
     &--active {
-      background: var(--rw-color-ink);
-      color: var(--rw-color-on-ink);
-      box-shadow: 0 0 18px var(--rw-color-glow);
+      background: var(--rw-color-accent);
+      color: var(--rw-color-on-accent);
 
       &:hover {
-        background: var(--rw-color-ink);
-        color: var(--rw-color-on-ink);
+        background: var(--rw-color-accent);
+        color: var(--rw-color-on-accent);
       }
     }
   }

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input, output } 
 
 import { Icon } from '../icon/icon';
 
-export type ChipTone = 'neutral' | 'success' | 'warning' | 'danger';
+export type ChipTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 @Component({
   selector: 'rw-chip',

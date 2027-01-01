@@ -125,7 +125,7 @@ describe('design token contrast', () => {
       it('keeps the control border visible on every surface it can sit on', () => {
         const borders = themeRows.filter((r) => r.name === 'border-control');
         expect(borders.map((r) => r.bg).sort()).toEqual(
-          ['bg-end', 'bg-start', 'glass/bg-end', 'glass/bg-start', 'solid'].sort(),
+          ['bg-end', 'bg-start', 'card/bg-end', 'card/bg-start', 'solid'].sort(),
         );
       });
     });

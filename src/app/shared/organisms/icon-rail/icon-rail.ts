@@ -17,6 +17,9 @@ import { Icon } from '../../atoms/icon/icon';
       <ul class="rw-icon-rail__list">
         @for (item of items; track item.path) {
           <li class="rw-icon-rail__item">
+            @if ($index > 0 && item.group !== items[$index - 1].group) {
+              <span class="rw-icon-rail__group" aria-hidden="true">{{ item.group }}</span>
+            }
             <a
               #link
               class="rw-icon-rail__link"

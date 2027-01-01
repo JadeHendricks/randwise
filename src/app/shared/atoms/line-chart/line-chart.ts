@@ -19,6 +19,13 @@ export interface LineSeries {
   readonly points: readonly LinePoint[];
 }
 
+/** A shaded range between two lines, e.g. a bad and a good return scenario. */
+export interface LineBand {
+  readonly name: string;
+  readonly low: readonly LinePoint[];
+  readonly high: readonly LinePoint[];
+}
+
 export interface LineMarker {
   readonly x: number;
   readonly y: number;
@@ -33,7 +40,7 @@ interface Tick {
 interface LegendItem {
   readonly name: string;
   /** Solid swatch for the first series, dashed for the second. */
-  readonly kind: 'primary' | 'secondary';
+  readonly kind: 'primary' | 'secondary' | 'band';
 }
 
 interface SeriesTable {
@@ -98,6 +105,9 @@ const TICKS = 5;
               [attr.y2]="view().zeroY"
             />
           }
+          @if (view().bandPath) {
+            <path class="rw-line-chart__band" [attr.d]="view().bandPath" />
+          }
           @if (area() && view().areaPath) {
             <path class="rw-line-chart__area" [attr.d]="view().areaPath" />
           }
@@ -115,13 +125,7 @@ const TICKS = 5;
           }
           <path class="rw-line-chart__line rw-line-chart__line--primary" [attr.d]="view().path" />
           @if (view().marker; as m) {
-            <line
-              class="rw-line-chart__guide"
-              [attr.x1]="m.x"
-              [attr.x2]="m.x"
-              y1="0"
-              y2="260"
-            />
+            <line class="rw-line-chart__guide" [attr.x1]="m.x" [attr.x2]="m.x" y1="0" y2="260" />
             <circle class="rw-line-chart__marker" [attr.cx]="m.x" [attr.cy]="m.y" r="5" />
           }
         </svg>
@@ -152,7 +156,9 @@ const TICKS = 5;
       @for (table of view().tables; track $index) {
         <table>
           <caption>
-            {{ table.name }}
+            {{
+              table.name
+            }}
           </caption>
           <thead>
             <tr>
@@ -183,6 +189,8 @@ export class LineChart {
   readonly secondSeries = input<LineSeries | null>(null);
   readonly xLabel = input('');
   readonly yLabel = input('');
+  /** Shaded behind the lines. Its ends are listed in the hidden tables. */
+  readonly band = input<LineBand | null>(null);
   /** A highlighted point; hidden when its x is outside the plotted x range. */
   readonly marker = input<LineMarker | null>(null);
   readonly formatX = input<(x: number) => string>(formatRand);
@@ -211,6 +219,15 @@ export class LineChart {
       tables.push(toTable(secondInput.name, second, formatX, formatY));
     }
 
+    const bandInput = this.band();
+    const low = bandInput ? cleanPoints(bandInput.low) : [];
+    const high = bandInput ? cleanPoints(bandInput.high) : [];
+    const banded = bandInput !== null && low.length >= 2 && high.length >= 2;
+    if (bandInput && banded) {
+      tables.push(toTable(`${bandInput.name}, lower`, low, formatX, formatY));
+      tables.push(toTable(`${bandInput.name}, upper`, high, formatX, formatY));
+    }
+
     const empty = first.length < 2;
     if (empty) {
       return {
@@ -224,13 +241,14 @@ export class LineChart {
         areaPath: '',
         secondPath: '',
         secondAreaPath: '',
+        bandPath: '',
         marker: null as { x: number; y: number; label: string } | null,
         summary: '',
         legend: [] as LegendItem[],
       };
     }
 
-    const all = [...first, ...second];
+    const all = [...first, ...second, ...(banded ? [...low, ...high] : [])];
     const xMin = Math.min(...all.map((p) => p.x));
     const xMax = Math.max(...all.map((p) => p.x));
     // Include 0 so the baseline is always on the chart and negatives extend below it.
@@ -241,7 +259,9 @@ export class LineChart {
     // SVG y grows downwards, so the output range is flipped.
     const py = (y: number) => scale(y, yMin, yMax, HEIGHT - INSET_Y, INSET_Y);
     const toPath = (points: readonly LinePoint[]) =>
-      points.map((p, i) => `${i === 0 ? 'M' : 'L'}${px(p.x).toFixed(2)} ${py(p.y).toFixed(2)}`).join(' ');
+      points
+        .map((p, i) => `${i === 0 ? 'M' : 'L'}${px(p.x).toFixed(2)} ${py(p.y).toFixed(2)}`)
+        .join(' ');
 
     const path = toPath(first);
     const baseline = py(0).toFixed(2);
@@ -249,6 +269,10 @@ export class LineChart {
     const toAreaPath = (points: readonly LinePoint[], line: string) =>
       `${line} L${px(points[points.length - 1].x).toFixed(2)} ${baseline} L${px(points[0].x).toFixed(2)} ${baseline} Z`;
     const areaPath = toAreaPath(first, path);
+    // Up along the high line and back along the low one.
+    const bandPath = banded
+      ? `${toPath(high)} ${toPath([...low].reverse()).replace('M', 'L')} Z`
+      : '';
 
     const steps = Array.from({ length: TICKS }, (_, i) => i / (TICKS - 1));
     const tickX = this.formatXTick() ?? formatX;
@@ -258,7 +282,8 @@ export class LineChart {
     const gridYs = steps.map((t) => py(yMin + t * (yMax - yMin)));
 
     const m = this.marker();
-    const showMarker = m !== null && Number.isFinite(m.x) && Number.isFinite(m.y) && m.x >= xMin && m.x <= xMax;
+    const showMarker =
+      m !== null && Number.isFinite(m.x) && Number.isFinite(m.y) && m.x >= xMin && m.x <= xMax;
 
     const a = first[0];
     const b = first[first.length - 1];
@@ -267,6 +292,11 @@ export class LineChart {
       `${this.series().name} runs from ${formatY(a.y)} at ${formatX(a.x)} ` +
       `to ${formatY(b.y)} at ${formatX(b.x)}, peaking at ${formatY(peak)}.`;
     if (secondInput && second.length > 0) summary += ` Also shows ${secondInput.name}.`;
+    if (bandInput && banded) {
+      summary +=
+        ` ${bandInput.name} ranges from ${formatY(low[low.length - 1].y)} ` +
+        `to ${formatY(high[high.length - 1].y)} at the end.`;
+    }
     if (showMarker) summary += ` ${m.label}`;
 
     return {
@@ -280,12 +310,18 @@ export class LineChart {
       areaPath,
       secondPath: second.length >= 2 ? toPath(second) : '',
       secondAreaPath: second.length >= 2 ? toAreaPath(second, toPath(second)) : '',
-      marker: showMarker ? { x: px(m.x), y: Math.min(HEIGHT, Math.max(0, py(m.y))), label: m.label } : null,
+      bandPath,
+      marker: showMarker
+        ? { x: px(m.x), y: Math.min(HEIGHT, Math.max(0, py(m.y))), label: m.label }
+        : null,
       summary,
       // Only a second series that is actually drawn gets a legend entry.
       legend: [
         { name: this.series().name, kind: 'primary' },
-        ...(secondInput && second.length >= 2 ? [{ name: secondInput.name, kind: 'secondary' }] : []),
+        ...(secondInput && second.length >= 2
+          ? [{ name: secondInput.name, kind: 'secondary' }]
+          : []),
+        ...(bandInput && banded ? [{ name: bandInput.name, kind: 'band' }] : []),
       ] as LegendItem[],
     };
   });
@@ -298,7 +334,9 @@ export class LineChart {
 
 // Non-finite points would produce NaN path commands, so they are dropped.
 function cleanPoints(points: readonly LinePoint[]): LinePoint[] {
-  return points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)).sort((a, b) => a.x - b.x);
+  return points
+    .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
+    .sort((a, b) => a.x - b.x);
 }
 
 function toTable(

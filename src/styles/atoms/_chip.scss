@@ -37,6 +37,12 @@
     color: var(--rw-color-danger-text);
   }
 
+  &--info {
+    border-color: var(--rw-color-info-border);
+    background: var(--rw-color-info-surface);
+    color: var(--rw-color-info-text);
+  }
+
   &__dismiss {
     display: inline-flex;
     align-items: center;

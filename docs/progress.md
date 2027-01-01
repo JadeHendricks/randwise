@@ -29,6 +29,8 @@
 - Confirmed the R430 000 RA cap, R46 000 TFSA limit and R50 000 CGT exclusion. `2027.json` is
   `verified`.
 
-## Next
+## Task 5: calm finance design (done)
 
-Task 5: design system refresh (calm finance look).
+- Neutral surfaces, one blue accent, status tones (success, warning, danger, info) in both themes.
+- Rail grouped into Home, Plan and Tools. Profile joins in Task 7.
+- Added a scenario band to the line chart (used in Task 8) and a donut atom (used in Task 10).

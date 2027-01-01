@@ -112,6 +112,12 @@
     border-block-start: 2px dashed var(--rw-chart-muted);
   }
 
+  &__swatch--band {
+    height: var(--rw-space-3);
+    border: 1px dashed var(--rw-chart-accent);
+    background: var(--rw-chart-area);
+  }
+
   &__note {
     margin-block-start: var(--rw-space-2);
     font-size: var(--rw-text-sm);
@@ -137,6 +143,14 @@
     @include mixins.motion-safe {
       animation: rw-line-chart-in var(--rw-duration-slow) var(--rw-ease-out) both;
     }
+  }
+
+  &__band {
+    fill: var(--rw-chart-area);
+    stroke: var(--rw-chart-accent);
+    stroke-width: 1px;
+    stroke-dasharray: 2 4;
+    vector-effect: non-scaling-stroke;
   }
 
   // Fill under the second series, drawn over the primary area so the gap between the lines reads
