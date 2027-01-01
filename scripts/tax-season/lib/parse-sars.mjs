@@ -181,7 +181,9 @@ function parseBracketRow(cells, isFirst) {
     start = toInt(open[1]);
     upTo = null;
   } else {
-    const range = splitRange(rangeText);
+    // The live page words the first row "Not exceeding R245 100" instead of "1 - 245 100".
+    const first = isFirst && /^Not exceeding\s+R?\s*(\d+(?: \d+)*)$/i.exec(rangeText);
+    const range = first ? [1, toInt(first[1])] : splitRange(rangeText);
     if (!range) return null;
     [start, upTo] = range;
   }
