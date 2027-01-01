@@ -44,3 +44,12 @@
 - The page headline card keeps the `hero` tokens, now a quiet blue tint in place of yellow.
 - Dark mode uses borders and lighter layers; card shadows are off.
 - Glass and blur are gone; `--rw-color-surface-card` replaces the glass token.
+
+## Financial profile
+
+- Tasks 6 and 7 shipped together: the store alone had no way to be edited.
+- Until one section is done, every page keeps its example figures and Pay edits flow to other pages
+  as before. After that, page edits stay on their page.
+- `SalaryInputsStore.shared` is what other pages follow; `inputs` is what Pay shows.
+- The default retirement age in a profile is 65; the Retire page example stays at 55.
+- The what-if bar is deferred so the calculator stores stay out of the initial bundle.

@@ -4,7 +4,7 @@
       <h2 class="budget__title">Your income</h2>
       @if (context.budgetIsExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!context.hasProfile()) {
         <button
           rw-button
           variant="secondary"

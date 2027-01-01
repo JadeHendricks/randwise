@@ -4,7 +4,7 @@
       <h2 class="ra__title">Your RA</h2>
       @if (context.raIsExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!context.hasProfile()) {
         <button rw-button variant="secondary" size="sm" type="button" (click)="context.resetRa()">
           Reset to example
         </button>

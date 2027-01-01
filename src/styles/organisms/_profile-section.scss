@@ -1,0 +1,55 @@
+@use 'mixins';
+
+// Organism: the inputs of one profile section.
+.rw-profile-section {
+  display: grid;
+  gap: var(--rw-space-5);
+
+  &__checks,
+  &__debt {
+    display: grid;
+    gap: var(--rw-space-3);
+  }
+
+  &__debt {
+    padding: var(--rw-space-4);
+    border: 1px solid var(--rw-color-border-card);
+    border-radius: var(--rw-radius-md);
+  }
+
+  &__legend {
+    margin-block-end: var(--rw-space-2);
+    font-size: var(--rw-text-sm);
+    font-weight: var(--rw-weight-bold);
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: var(--rw-space-3);
+    min-height: var(--rw-tap-target-min);
+  }
+
+  &__select-label {
+    display: grid;
+    gap: var(--rw-space-2);
+    font-size: var(--rw-text-sm);
+    font-weight: var(--rw-weight-bold);
+  }
+
+  &__select {
+    min-height: 48px;
+    padding: 0 var(--rw-space-3);
+    border: 1px solid var(--rw-color-border-control);
+    border-radius: var(--rw-radius-md);
+    background: var(--rw-color-surface-solid);
+
+    &:focus-visible {
+      @include mixins.focus-ring;
+    }
+  }
+
+  &__add {
+    justify-self: start;
+  }
+}

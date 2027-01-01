@@ -16,6 +16,7 @@ import { DataBanner } from './shared/molecules/data-banner/data-banner';
 import { AppFooter } from './shared/organisms/app-footer/app-footer';
 import { AppHeader } from './shared/organisms/app-header/app-header';
 import { IconRail } from './shared/organisms/icon-rail/icon-rail';
+import { WhatIfBar } from './shared/organisms/what-if-bar/what-if-bar';
 
 function deepestHeading(snapshot: ActivatedRouteSnapshot): string {
   let route = snapshot;
@@ -27,7 +28,7 @@ function deepestHeading(snapshot: ActivatedRouteSnapshot): string {
 
 @Component({
   selector: 'rw-root',
-  imports: [RouterOutlet, IconRail, AppHeader, DataBanner, AppFooter],
+  imports: [RouterOutlet, IconRail, AppHeader, DataBanner, AppFooter, WhatIfBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Layout styles live in the global app-shell partial, not here.
   encapsulation: ViewEncapsulation.None,
@@ -47,6 +48,11 @@ export class App {
   );
 
   protected readonly heading = computed(() => this.current() ?? 'Dashboard');
+  /** The route in use without slash, query or fragment, for the what-if bar. */
+  protected readonly path = computed(() => {
+    this.current();
+    return this.router.url.split(/[?#]/)[0].slice(1);
+  });
 
   // Tells screen reader users the page changed, since a single-page app has no page load. The first
   // navigation is the initial load and stays silent. Focus is not moved.

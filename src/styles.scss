@@ -13,6 +13,8 @@
 @use 'atoms/line-chart';
 @use 'atoms/dot-matrix';
 @use 'atoms/donut';
+@use 'organisms/profile-section';
+@use 'organisms/what-if-bar';
 
 // Molecules
 @use 'molecules/theme-toggle';

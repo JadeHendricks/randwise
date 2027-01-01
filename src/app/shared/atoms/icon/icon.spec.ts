@@ -24,6 +24,7 @@ describe('Icon', () => {
     // A Record forces a new IconName to be listed here, so no icon ships without a path.
     const names: Record<IconName, true> = {
       dashboard: true,
+      profile: true,
       pay: true,
       ra: true,
       retire: true,

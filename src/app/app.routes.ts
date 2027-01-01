@@ -9,6 +9,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
   },
   {
+    path: 'start',
+    title: 'Set up · Randwise',
+    data: { heading: 'Set up your profile' },
+    loadComponent: () => import('./features/start/start-page').then((m) => m.StartPage),
+  },
+  {
+    path: 'profile',
+    title: 'Profile · Randwise',
+    data: { heading: 'Profile' },
+    loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
+  },
+  {
     path: 'pay',
     title: 'Pay · Randwise',
     data: { heading: 'Pay' },

@@ -20,13 +20,14 @@ describe('IconRail', () => {
     return { fixture, root: fixture.nativeElement as HTMLElement };
   }
 
-  it('renders a labelled primary nav with all eight links', async () => {
+  it('renders a labelled primary nav with all nine links', async () => {
     const { root } = await setup();
     expect(root.querySelector('nav')?.getAttribute('aria-label')).toBe('Primary');
     const links = Array.from(root.querySelectorAll('a'));
     expect(links.map((a) => a.textContent?.trim())).toEqual(NAV_ITEMS.map((i) => i.label));
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/',
+      '/profile',
       '/pay',
       '/ra',
       '/retire',

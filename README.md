@@ -49,6 +49,13 @@ npm run tax:scout -- --year 2028   # build a tax-year file from the SARS pages
 
 In PowerShell, run npm scripts that take options as `cmd /c "npm run tax:scout -- --year 2028"`.
 
+## Your profile
+
+Set it up once at `/start` (every step can be skipped) and change it later at `/profile`. It holds your
+income, medical aid, retirement pots, savings, debts, home, spending, insurance and goals, and every
+calculator starts from it. Changing a figure on a calculator is a **what-if**: it stays on that page,
+and "Back to my figures" removes it. Until you have a profile, the pages show example figures.
+
 ## The calculators
 
 One line each; follow the link for the SA rules and the detail. Every calculator reads the shared

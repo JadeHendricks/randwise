@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input 
 
 export type IconName =
   | 'dashboard'
+  | 'profile'
   | 'pay'
   | 'ra'
   | 'retire'
@@ -28,6 +29,7 @@ export type IconSize = 'sm' | 'md' | 'lg';
 
 // Inline 24x24 stroke paths so no icon library or network request is needed.
 const PATHS: Record<IconName, readonly string[]> = {
+  profile: ['M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M4 21c0-4 3.6-6 8-6s8 2 8 6'],
   dashboard: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   pay: [
     'M3 7a2 2 0 0 1 2-2h13v4',

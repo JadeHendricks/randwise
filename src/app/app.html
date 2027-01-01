@@ -4,6 +4,10 @@
   <rw-app-header [heading]="heading()" />
   <rw-data-banner />
   <main #main id="main-content" class="rw-app-shell__main" tabindex="-1">
+    <!-- Deferred: it needs every calculator store, which would bloat the first load. -->
+    @defer (on immediate) {
+      <rw-what-if-bar [path]="path()" />
+    }
     <router-outlet />
   </main>
   <rw-app-footer />

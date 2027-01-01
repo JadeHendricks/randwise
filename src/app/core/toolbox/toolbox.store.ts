@@ -10,6 +10,8 @@ import {
   toRaRules,
 } from '../engine';
 import { PlanContextStore } from '../plan/plan-context.store';
+import { debtMinimums, essentialOutgoings } from '../profile/financial-profile';
+import { FinancialProfileStore } from '../profile/financial-profile.store';
 import { SalaryEstimator } from '../salary/salary-estimator';
 import { DEFAULT_SALARY_INPUTS } from '../salary/salary-inputs';
 import { restoreOverrides } from '../session/restore';
@@ -49,6 +51,10 @@ export class ToolboxStore {
   private readonly taxYears = inject(TaxYearService);
   private readonly estimator = inject(SalaryEstimator);
   private readonly plan = inject(PlanContextStore);
+  private readonly person = inject(FinancialProfileStore);
+  readonly hasProfile = this.person.isSetUp;
+  /** The profile once there is one; null keeps every tool on its example. */
+  private readonly mine = computed(() => (this.person.isSetUp() ? this.person.profile() : null));
   private readonly session = inject(SessionState);
   private readonly saved = this.session.read('toolbox') ?? {};
 
@@ -67,7 +73,7 @@ export class ToolboxStore {
   /** The Pay page figures the tools follow, resolved once. */
   private readonly pay = computed(() => {
     const profile = this.plan.profile();
-    const estimate = this.estimator.estimate();
+    const estimate = this.plan.sharedSalary();
     const slip = estimate?.ok ? estimate.payslip : null;
     return {
       grossMonthly: profile.grossMonthly,
@@ -106,6 +112,32 @@ export class ToolboxStore {
     });
   }
 
+  private emergencyFromProfile(): Partial<EmergencyFundInputs> {
+    const p = this.mine();
+    if (!p) return {};
+    const essentials = essentialOutgoings(p);
+    return {
+      ...(essentials > 0 ? { monthlyExpenses: essentials } : {}),
+      targetMonths: p.incomeVaries ? 6 : 3,
+      currentSavings: p.emergencyFund,
+    };
+  }
+
+  private homeFromProfile(): Partial<HomeLoanInputs> {
+    const p = this.mine();
+    return p ? { existingDebtMonthly: debtMinimums(p) } : {};
+  }
+
+  private twoPotFromProfile(): Partial<TwoPotInputs> {
+    const p = this.mine();
+    return p ? { yearsToRetirement: Math.max(0, p.retirementAge - p.age) } : {};
+  }
+
+  private investmentFromProfile(): Partial<InvestmentInputs> {
+    const p = this.mine();
+    return p ? { tfsaLifetimeUsed: p.tfsaLifetimeUsed } : {};
+  }
+
   // Emergency fund ----------------------------------------------------------------------------
 
   private readonly emergencyFundOverrides = signal<Partial<EmergencyFundInputs>>(
@@ -118,11 +150,15 @@ export class ToolboxStore {
 
   readonly emergencyFundInputs = computed<EmergencyFundInputs>(() => ({
     ...emergencyFundDefaults(this.rates.assumptions()),
+    ...this.emergencyFromProfile(),
     ...this.emergencyFundOverrides(),
   }));
   /** True while no field has been edited. */
   readonly emergencyFundIsExample = computed(
-    () => Object.keys(this.emergencyFundOverrides()).length === 0,
+    () => !this.mine() && Object.keys(this.emergencyFundOverrides()).length === 0,
+  );
+  readonly emergencyFundWhatIf = computed(
+    () => !!this.mine() && Object.keys(this.emergencyFundOverrides()).length > 0,
   );
   /** Needs no tax data, so it is never null. */
   readonly emergencyFundEstimate = computed<EmergencyFundEstimate>(() =>
@@ -152,9 +188,15 @@ export class ToolboxStore {
   readonly homeLoanInputs = computed<HomeLoanInputs>(() => ({
     ...homeLoanDefaults(this.prime()),
     grossMonthly: this.pay().grossMonthly,
+    ...this.homeFromProfile(),
     ...this.homeLoanOverrides(),
   }));
-  readonly homeLoanIsExample = computed(() => Object.keys(this.homeLoanOverrides()).length === 0);
+  readonly homeLoanIsExample = computed(
+    () => !this.mine() && Object.keys(this.homeLoanOverrides()).length === 0,
+  );
+  readonly homeLoanWhatIf = computed(
+    () => !!this.mine() && Object.keys(this.homeLoanOverrides()).length > 0,
+  );
   /** Null only without tax data (take-home pay needs the tables). */
   readonly homeLoanEstimate = computed<HomeLoanEstimate | null>(() => {
     const tables = this.estimator.tables();
@@ -195,10 +237,16 @@ export class ToolboxStore {
       taxableIncomeAnnual,
       age,
       medicalMembers,
+      ...this.twoPotFromProfile(),
       ...this.twoPotOverrides(),
     };
   });
-  readonly twoPotIsExample = computed(() => Object.keys(this.twoPotOverrides()).length === 0);
+  readonly twoPotIsExample = computed(
+    () => !this.mine() && Object.keys(this.twoPotOverrides()).length === 0,
+  );
+  readonly twoPotWhatIf = computed(
+    () => !!this.mine() && Object.keys(this.twoPotOverrides()).length > 0,
+  );
   /** Null only without tax data. */
   readonly twoPotEstimate = computed<TwoPotEstimate | null>(() => {
     const tables = this.estimator.tables();
@@ -232,11 +280,15 @@ export class ToolboxStore {
       ...investmentDefaults(this.rates.assumptions()),
       marginalRatePercent,
       age,
+      ...this.investmentFromProfile(),
       ...this.investmentOverrides(),
     };
   });
   readonly investmentIsExample = computed(
-    () => Object.keys(this.investmentOverrides()).length === 0,
+    () => !this.mine() && Object.keys(this.investmentOverrides()).length === 0,
+  );
+  readonly investmentWhatIf = computed(
+    () => !!this.mine() && Object.keys(this.investmentOverrides()).length > 0,
   );
   /** Null only without tax data. */
   readonly investmentEstimate = computed<InvestmentEstimate | null>(() => {

@@ -5,7 +5,7 @@
       <h2 class="tool__title">Your emergency fund</h2>
       @if (store.emergencyFundIsExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!store.hasProfile()) {
         <button
           rw-button
           variant="secondary"
