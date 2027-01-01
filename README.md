@@ -124,7 +124,8 @@ real payslip, and the **RA deduction cap (R430 000)** and other carried-forward/
 
 ## Tax and rates data
 
-Tax rules and interest rates are plain JSON, checked at startup. Nothing is fetched at runtime.
+Tax rules and interest rates are plain JSON, checked at startup. The bundled files are
+the starting point; the [live data helper](#live-data-helper) can replace values while the app runs.
 
 - Tax years: `src/assets/data/tax-years/<YYYY>.json`, named after the year the tax year ends (`2027.json` is 1 March 2026 to 28 February 2027). Rates: `src/assets/data/rates.json`.
 - The files are bundled with static imports in `src/app/core/data/bundled-data.ts`, not served as assets. The tax-season scout registers the files it writes there for you; a year you make by hand still needs one import and one entry.
@@ -140,7 +141,14 @@ Tax rules and interest rates are plain JSON, checked at startup. Nothing is fetc
 `scripts/live-data/server.mjs` listens on `127.0.0.1:4300` and answers `GET /api/live-data`; the dev
 server passes `/api` to it (`proxy.conf.json`). It reads the SARS pages and the SARB endpoint, runs
 the same extractors and checks as the scout, and builds the result in memory. **It never changes the
-app's data files.** The app does not use the result yet.
+app's data files.**
+
+The app asks for it once at startup. The page renders on the bundled files first and switches when the
+answer arrives. A tax value is replaced only when SARS confirmed it and the result passes the app's
+validator; the brackets, rebates and thresholds move together. Live rates replace the bundled ones
+unless they are older. Plan figures you have not edited follow the new rates. The header badge says
+`Live from SARS`, `Cached`, `Live rates · bundled tax` or `Bundled (…)`, and its panel lists the
+fields still using bundled values.
 
 - The answer is `{ taxYears, rates, checkedAt, source, notes }`. `source` is `live` or `cache`.
 - A value it could not confirm holds the bundled one with `carriedForward: true`, and `notes` says
