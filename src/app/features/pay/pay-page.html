@@ -4,7 +4,7 @@
       <h2 class="pay__title">Your salary</h2>
       @if (store.isExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!store.hasProfile()) {
         <button rw-button variant="secondary" size="sm" type="button" (click)="store.reset()">
           Reset to example
         </button>

@@ -5,7 +5,7 @@
       <h2 class="tool__title">Your investment</h2>
       @if (store.investmentIsExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!store.hasProfile()) {
         <button
           rw-button
           variant="secondary"

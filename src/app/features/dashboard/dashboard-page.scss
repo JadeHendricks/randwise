@@ -111,3 +111,16 @@
     }
   }
 }
+
+.dashboard__setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rw-space-4);
+  margin-block-end: var(--rw-space-5);
+}
+
+.dashboard__setup-title {
+  font-size: var(--rw-text-lg);
+}

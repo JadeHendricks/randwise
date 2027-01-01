@@ -34,3 +34,10 @@
 - Neutral surfaces, one blue accent, status tones (success, warning, danger, info) in both themes.
 - Rail grouped into Home, Plan and Tools. Profile joins in Task 7.
 - Added a scenario band to the line chart (used in Task 8) and a donut atom (used in Task 10).
+
+## Tasks 6 and 7: financial profile, setup wizard and profile page (done, one PR)
+
+- One profile drives Pay, RA, Retirement, Budget, Journey and the Toolbox.
+- `/start` is the guided setup; `/profile` edits any section.
+- Page edits are what-ifs: a bar says so and "Back to my figures" resets.
+- The Plan Builder is unchanged; Task 12 replaces it with the action plan.

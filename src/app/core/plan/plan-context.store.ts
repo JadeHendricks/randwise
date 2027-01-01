@@ -76,6 +76,15 @@ import { sanitiseRaPlan } from '../ra/ra-inputs';
 import { sanitiseRetirePlan } from '../retire/retire-inputs';
 import { SalaryEstimator } from '../salary/salary-estimator';
 import { followDefaults } from './follow-defaults';
+import {
+  budgetLinesFromProfile,
+  budgetSettingsFromProfile,
+  journeyFromProfile,
+  raFromProfile,
+  retireFromProfile,
+} from '../profile/page-defaults';
+import { FinancialProfileStore } from '../profile/financial-profile.store';
+import { estimateSalary } from '../salary/estimate-salary';
 import type { AmountBasis, SalaryInputs } from '../salary/salary-inputs';
 import { SalaryInputsStore } from '../salary/salary-inputs.store';
 import {
@@ -111,6 +120,11 @@ function touchedPlan<S extends { planEdited: boolean; profile: unknown; from: un
   slice: S,
 ): S | null {
   return slice.planEdited || slice.profile || slice.from ? slice : null;
+}
+
+/** Nothing edited on the page and nothing sent to it. */
+function isUntouched(slice: { planEdited: boolean; profile: unknown; from: unknown }): boolean {
+  return !slice.planEdited && slice.profile === null && slice.from === null;
 }
 
 /** The six RA plan values that RA, Retire at 55 and Journey all share, for a handoff. */
@@ -203,9 +217,32 @@ export class PlanContextStore {
   private readonly taxYears = inject(TaxYearService);
   private readonly assumptions = inject(RatesService).assumptions;
   // Computed: the live rates replace the bundled ones shortly after startup.
-  private readonly raPlanDefaults = computed(() => raPlanDefaults(this.assumptions()));
-  private readonly retirePlanDefaults = computed(() => retirePlanDefaults(this.assumptions()));
-  private readonly journeyPlanDefaults = computed(() => journeyPlanDefaults(this.assumptions()));
+  private readonly person = inject(FinancialProfileStore);
+  readonly hasProfile = this.person.isSetUp;
+  private readonly raPlanDefaults = computed(() => {
+    const base = raPlanDefaults(this.assumptions());
+    return this.person.isSetUp()
+      ? raFromProfile(this.person.profile(), base, this.assumptions())
+      : base;
+  });
+  private readonly retirePlanDefaults = computed(() => {
+    const base = retirePlanDefaults(this.assumptions());
+    return this.person.isSetUp()
+      ? retireFromProfile(this.person.profile(), base, this.assumptions())
+      : base;
+  });
+  private readonly journeyPlanDefaults = computed(() => {
+    const base = journeyPlanDefaults(this.assumptions());
+    return this.person.isSetUp()
+      ? journeyFromProfile(this.person.profile(), base, this.assumptions())
+      : base;
+  });
+
+  /** The salary every page follows (the profile once there is one). */
+  readonly sharedSalary = computed(() => {
+    const tables = this.estimator.tables();
+    return tables ? estimateSalary(this.salary.shared(), tables) : null;
+  });
 
   private readonly handoffs = signal<Handoffs>({});
   private nextId = 1;
@@ -224,9 +261,9 @@ export class PlanContextStore {
     restoreJourneySlice(saved, this.journeyPlanDefaults()),
   );
 
-  /** The shared figures, read live from the Salary inputs and estimate. */
+  /** The shared figures, read live from the shared salary and its estimate. */
   readonly profile = computed<PlanProfile>(() =>
-    profileFromSalary(this.salary.inputs(), this.estimator.estimate()),
+    profileFromSalary(this.salary.shared(), this.sharedSalary()),
   );
 
   readonly raHandoff = computed<Handoff<'ra'> | null>(() => this.handoffs().ra ?? null);
@@ -262,8 +299,10 @@ export class PlanContextStore {
   /** True while the RA figures are the untouched example. */
   readonly raIsExample = computed(() => {
     const slice = this.raSlice();
-    return !slice.planEdited && slice.profile === null && slice.from === null;
+    return !this.person.isSetUp() && isUntouched(slice);
   });
+  /** True while the RA page differs from the profile. */
+  readonly raWhatIf = computed(() => this.person.isSetUp() && !isUntouched(this.raSlice()));
 
   /** Two-pot split and earliest payout age from the selected tax year; null without tax data. */
   readonly raRules = computed<RaRules | null>(() => {
@@ -328,8 +367,11 @@ export class PlanContextStore {
   /** True while the Retire at 55 figures are the untouched example. */
   readonly retireIsExample = computed(() => {
     const slice = this.retireSlice();
-    return !slice.planEdited && slice.profile === null && slice.from === null;
+    return !this.person.isSetUp() && isUntouched(slice);
   });
+  readonly retireWhatIf = computed(
+    () => this.person.isSetUp() && !isUntouched(this.retireSlice()),
+  );
 
   /** Two-pot shares, drawdown limits, de minimis, lump-sum table and earliest age; null without tax data. */
   readonly retireRules = computed<RetireRules | null>(() => {
@@ -369,13 +411,13 @@ export class PlanContextStore {
       nextBudgetSlice(
         handoff,
         previous ?? this.savedBudget,
-        untracked(() => this.salary.inputs()),
+        untracked(() => this.salary.shared()),
       ),
   });
 
   /** The income the Budget page works from: the Salary inputs live until overridden. */
   readonly budgetIncome = computed<SalaryInputs>(() =>
-    effectiveBudgetIncome(this.budgetSlice(), this.salary.inputs()),
+    effectiveBudgetIncome(this.budgetSlice(), this.salary.shared()),
   );
   /** Who sent the figures in use, for the "From ..." chip. */
   readonly budgetFrom = computed<HandoffSource | null>(() => this.budgetSlice().from);
@@ -384,12 +426,35 @@ export class PlanContextStore {
   readonly budgetIsExample = computed(() => {
     const slice = this.budgetSlice();
     return (
-      !slice.edited && slice.income === null && slice.categories === null && slice.from === null
+      !this.person.isSetUp() &&
+      !slice.edited &&
+      slice.income === null &&
+      slice.categories === null &&
+      slice.from === null
     );
   });
   /** The preset the lines were last set to, or 'custom' once they are not a preset. */
-  readonly budgetPresetId = computed<BudgetPresetId | 'custom'>(() => this.budgetSlice().presetId);
-  readonly budgetSettings = computed<BudgetSettings>(() => this.budgetSlice().settings);
+  readonly budgetPresetId = computed<BudgetPresetId | 'custom'>(() => {
+    const slice = this.budgetSlice();
+    const { essentialsMonthly, housingMonthly, wantsMonthly } = this.person.profile();
+    const fromProfile =
+      this.person.isSetUp() &&
+      slice.categories === null &&
+      essentialsMonthly + housingMonthly + wantsMonthly > 0;
+    return fromProfile ? 'custom' : slice.presetId;
+  });
+  /** The profile's savings until something on the Budget page changes. */
+  readonly budgetSettings = computed<BudgetSettings>(() => {
+    const slice = this.budgetSlice();
+    return this.person.isSetUp() && !slice.edited && slice.from === null
+      ? budgetSettingsFromProfile(this.person.profile(), slice.settings)
+      : slice.settings;
+  });
+  /** True while the Budget page differs from the profile. */
+  readonly budgetWhatIf = computed(() => {
+    const slice = this.budgetSlice();
+    return this.person.isSetUp() && (slice.edited || slice.income !== null || slice.from !== null);
+  });
 
   /** TFSA limits and penalty rate from the selected tax year; null without tax data. */
   readonly tfsaRules = computed<TfsaRules | null>(() => {
@@ -402,9 +467,19 @@ export class PlanContextStore {
     const tables = this.estimator.tables();
     const rules = this.tfsaRules();
     if (!tables || !rules) return null;
-    const { categories, sentLines, settings } = this.budgetSlice();
+    const slice = this.budgetSlice();
+    const income = this.budgetIncome();
+    let { categories, sentLines } = slice;
+    if (this.person.isSetUp() && categories === null) {
+      const person = this.person.profile();
+      const salary = estimateSalary(income, tables);
+      if (salary.ok) {
+        categories = budgetLinesFromProfile(person, salary.payslip.monthly.netPay);
+      }
+      sentLines ??= { raMonthly: person.raMonthly, tfsaMonthly: person.tfsaMonthly };
+    }
     return estimateBudget(
-      { income: this.budgetIncome(), categories, sentLines, settings },
+      { income, categories, sentLines, settings: this.budgetSettings() },
       tables,
       rules,
     );
@@ -467,8 +542,11 @@ export class PlanContextStore {
   /** True while the Journey figures are the untouched example. */
   readonly journeyIsExample = computed(() => {
     const slice = this.journeySlice();
-    return !slice.planEdited && slice.profile === null && slice.from === null;
+    return !this.person.isSetUp() && isUntouched(slice);
   });
+  readonly journeyWhatIf = computed(
+    () => this.person.isSetUp() && !isUntouched(this.journeySlice()),
+  );
   /** What the last Budget send said about its budget; null when the figures came from elsewhere. */
   readonly journeyBudgetContext = computed<BudgetContext | null>(
     () => this.journeySlice().budgetContext,
@@ -526,7 +604,9 @@ export class PlanContextStore {
    * changes nothing, for any other id.
    */
   sendFromSalary(target: SendTargetId): boolean {
-    const salary = raHandoffFrom(this.profile());
+    // The Pay page sends what it shows, which may be a what-if.
+    const shown = profileFromSalary(this.salary.inputs(), this.estimator.estimate());
+    const salary = raHandoffFrom(shown);
     switch (target) {
       case 'ra':
       case 'retire':
@@ -537,7 +617,7 @@ export class PlanContextStore {
         // The Budget also needs the other deductions, which take-home pay is net of.
         this.send('budget', 'salary', {
           ...salary,
-          otherDeductionsMonthly: this.profile().otherDeductionsMonthly,
+          otherDeductionsMonthly: shown.otherDeductionsMonthly,
         });
         return true;
       default:
@@ -754,7 +834,7 @@ export class PlanContextStore {
   }
 
   updateBudgetIncome(patch: Partial<SalaryInputs>): void {
-    this.budgetSlice.update((slice) => editIncome(slice, patch, this.salary.inputs()));
+    this.budgetSlice.update((slice) => editIncome(slice, patch, this.salary.shared()));
   }
 
   /** Switches between gross and take-home, keeping the same person (see `switchIncomeBasis`). */

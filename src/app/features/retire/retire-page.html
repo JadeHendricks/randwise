@@ -4,7 +4,7 @@
       <h2 class="retire__title">Your retirement</h2>
       @if (context.retireIsExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!context.hasProfile()) {
         <button
           rw-button
           variant="secondary"

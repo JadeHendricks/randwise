@@ -24,6 +24,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     group: 'Home',
   },
   {
+    path: 'profile',
+    label: 'Profile',
+    heading: 'Profile',
+    description: 'Your income, savings, debts and goals.',
+    icon: 'profile',
+    group: 'Home',
+  },
+  {
     path: 'pay',
     label: 'Pay',
     heading: 'Pay',

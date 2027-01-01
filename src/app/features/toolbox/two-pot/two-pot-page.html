@@ -5,7 +5,7 @@
       <h2 class="tool__title">Your withdrawal</h2>
       @if (store.twoPotIsExample()) {
         <rw-chip label="Example" />
-      } @else {
+      } @else if (!store.hasProfile()) {
         <button rw-button variant="secondary" size="sm" type="button" (click)="store.resetTwoPot()">
           Reset to example
         </button>

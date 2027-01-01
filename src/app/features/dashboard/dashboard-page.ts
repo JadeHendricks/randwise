@@ -7,6 +7,7 @@ import { PlanBuilderStore } from '../../core/plan/plan-builder.store';
 import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { SalaryEstimator } from '../../core/salary/salary-estimator';
 import { SalaryInputsStore } from '../../core/salary/salary-inputs.store';
+import { FinancialProfileStore } from '../../core/profile/financial-profile.store';
 import { Button } from '../../shared/atoms/button/button';
 import { Card } from '../../shared/atoms/card/card';
 import { DotMatrix, type DotColumn } from '../../shared/atoms/dot-matrix/dot-matrix';
@@ -36,6 +37,7 @@ export class DashboardPage {
   protected readonly tiles = NAV_ITEMS.filter((item) => item.path !== '' && item.path !== 'pay');
 
   protected readonly store = inject(SalaryInputsStore);
+  protected readonly person = inject(FinancialProfileStore);
   protected readonly context = inject(PlanContextStore);
   private readonly estimator = inject(SalaryEstimator);
   private readonly planBuilder = inject(PlanBuilderStore);

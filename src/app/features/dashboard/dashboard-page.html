@@ -1,3 +1,15 @@
+<rw-card class="dashboard__setup">
+  <div class="dashboard__setup-text">
+    <h2 class="dashboard__setup-title">
+      {{ person.isSetUp() ? 'Your profile' : 'Set up your profile' }}
+    </h2>
+    <p>
+      {{ person.completeness() }}% complete. One guided setup fills in every page with your own
+      figures.
+    </p>
+  </div>
+  <a rw-button routerLink="/start">{{ person.isSetUp() ? 'Review setup' : 'Start setup' }}</a>
+</rw-card>
 <section class="dashboard" aria-label="Overview">
   <rw-card class="dashboard__hero" variant="hero-yellow" padding="lg">
     <p class="dashboard__eyebrow">
