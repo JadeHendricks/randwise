@@ -16,9 +16,6 @@
         </button>
       }
     </div>
-    @if (fromLabel(); as source) {
-      <rw-handoff-chip [source]="source" (undo)="context.undoJourney()" />
-    }
     @if (context.journeyIsExample()) {
       <p class="journey__text">{{ intro() }}</p>
     }
@@ -340,9 +337,6 @@
         </rw-card>
       }
 
-      <rw-card class="journey__card" padding="lg">
-        <rw-send-to [exclude]="'journey'" (sendTo)="sendTo($event)" />
-      </rw-card>
     }
 
     @if (taxNote(); as note) {

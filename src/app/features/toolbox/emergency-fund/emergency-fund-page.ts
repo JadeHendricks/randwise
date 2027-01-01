@@ -15,7 +15,6 @@ import {
   EmergencyFundInputs,
 } from '../../../core/toolbox/toolbox-inputs';
 import { ToolboxStore } from '../../../core/toolbox/toolbox.store';
-import { SEND_TARGETS } from '../../../core/plan/handoff';
 import { PlanContextStore } from '../../../core/plan/plan-context.store';
 import { AmountField } from '../../../shared/atoms/amount-field/amount-field';
 import { Button } from '../../../shared/atoms/button/button';
@@ -28,7 +27,6 @@ import { Money } from '../../../shared/atoms/money/money';
 import { RingGauge } from '../../../shared/atoms/ring-gauge/ring-gauge';
 import { formatPercent, formatRand, formatRandCompact } from '../../../shared/format/format-rand';
 import { DownloadPdf } from '../../../shared/molecules/download-pdf/download-pdf';
-import { SendTo } from '../../../shared/molecules/send-to/send-to';
 import { StatCard } from '../../../shared/molecules/stat-card/stat-card';
 import { buildEmergencyFundReport } from './emergency-fund-report';
 
@@ -75,7 +73,6 @@ function spanText(months: number): string {
     Money,
     RingGauge,
     RouterLink,
-    SendTo,
     StatCard,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,10 +89,7 @@ export class EmergencyFundPage {
   protected readonly percentStep = PERCENT_STEP;
   protected readonly expensesMax = EXPENSES_MAX;
   protected readonly savingsMax = SAVINGS_MAX;
-  protected readonly contributionMax = CONTRIBUTION_MAX;
-  // Only the Budget can take these figures, so it is the only send target offered.
-  protected readonly budgetTarget = SEND_TARGETS.filter((target) => target.id === 'budget');
-  protected readonly compactRand = formatRandCompact;
+  protected readonly contributionMax = CONTRIBUTION_MAX;  protected readonly compactRand = formatRandCompact;
   protected readonly monthText = (month: number) => `Month ${Math.round(month)}`;
   protected readonly plain = (value: number) => String(Math.round(value));
 

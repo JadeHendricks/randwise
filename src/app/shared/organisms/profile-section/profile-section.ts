@@ -15,7 +15,7 @@ import {
 } from '../../../core/profile/financial-profile';
 import { FinancialProfileStore } from '../../../core/profile/financial-profile.store';
 import { FieldSpec, ProfileSectionSpec } from '../../../core/profile/profile-sections';
-import type { PlanGoal } from '../../../core/plan/plan-answers';
+import type { PlanGoal } from '../../../core/profile/risk';
 import { AmountField } from '../../atoms/amount-field/amount-field';
 import { Button } from '../../atoms/button/button';
 import { SegmentedControl } from '../../molecules/segmented-control/segmented-control';

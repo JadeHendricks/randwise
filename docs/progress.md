@@ -68,3 +68,10 @@
 - `/toolbox/debt`: avalanche and snowball from the profile's debts, with a PDF.
 - `/toolbox/net-worth`: what you own and owe, with a donut and a PDF.
 - Home loan shows transfer duty, estimated legal costs and the cash needed up front.
+
+## Tasks 11 and 12: advisor engine, advisor home and action plan (done, one PR)
+
+- Ranked recommendations with rand amounts, a health score and provider fee costs.
+- With a profile the dashboard shows this month, health, the next three actions, net worth, goals
+  and tax dates. Without one it shows the calculator tiles.
+- /plan is the full action plan. The Plan Builder, "Send to" and the "From" chips are gone.

@@ -1,0 +1,36 @@
+// Organism: ranked recommendations.
+.rw-action-list {
+  display: block;
+
+  &__list {
+    display: grid;
+    gap: var(--rw-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: grid;
+    justify-items: start;
+    gap: var(--rw-space-2);
+    padding: var(--rw-space-4);
+    border: 1px solid var(--rw-color-border-card);
+    border-radius: var(--rw-radius-md);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--rw-text-md);
+  }
+
+  &__why {
+    color: var(--rw-color-text-muted);
+    font-size: var(--rw-text-sm);
+  }
+
+  &__impact {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--rw-weight-bold);
+  }
+}

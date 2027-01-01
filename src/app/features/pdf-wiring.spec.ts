@@ -6,7 +6,7 @@ import { routes } from '../app.routes';
 import { TODAY } from '../core/data/data-source';
 import { PdfExportService } from '../core/pdf/pdf-export.service';
 import { ReportId, ReportModel } from '../core/pdf/report-model';
-import { PlanBuilderStore } from '../core/plan/plan-builder.store';
+import { FinancialProfileStore } from '../core/profile/financial-profile.store';
 import { FakeMatchMedia, installFakeMatchMedia } from '../testing/fake-match-media';
 import { findRow } from '../testing/report-text';
 
@@ -46,9 +46,7 @@ describe('PDF export on every result area', () => {
 
   async function open(url: string): Promise<{ root: HTMLElement; harness: RouterTestingHarness }> {
     if (url === '/plan') {
-      const plan = TestBed.inject(PlanBuilderStore);
-      plan.update({ goal: 'pay-less-tax', surplusMonthly: 10_000 });
-      plan.finish();
+      TestBed.inject(FinancialProfileStore).update('income', { amount: 40_000 });
     }
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);

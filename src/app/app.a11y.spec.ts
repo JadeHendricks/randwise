@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { PlanBuilderStore } from './core/plan/plan-builder.store';
+import { FinancialProfileStore } from './core/profile/financial-profile.store';
 import { FakeMatchMedia, installFakeMatchMedia } from './testing/fake-match-media';
 import { provideTestData } from './testing/tax-data-fixtures';
 import { App } from './app';
@@ -195,12 +195,15 @@ describe('App accessibility structure', () => {
     });
   }
 
-  it('the Plan summary keeps the same structure', async () => {
-    TestBed.inject(PlanBuilderStore).update({ goal: 'pay-less-tax', surplusMonthly: 10_000 });
-    TestBed.inject(PlanBuilderStore).finish();
-    const { root } = await open('/plan');
-    expect(root.querySelector('rw-plan-summary')).not.toBeNull();
-    expect(problems(root, 'Plan')).toEqual([]);
+  it.each([
+    ['/', 'Dashboard'],
+    ['/plan', 'Plan'],
+  ])('%s keeps the same structure once there is a profile', async (url, heading) => {
+    const person = TestBed.inject(FinancialProfileStore);
+    person.update('about', { dependants: 1 });
+    const { root } = await open(url);
+    expect(root.querySelector('rw-action-list')).not.toBeNull();
+    expect(problems(root, heading)).toEqual([]);
   });
 
   it('reports a missing accessible name (the checks can fail)', async () => {

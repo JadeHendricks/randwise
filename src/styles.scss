@@ -16,6 +16,7 @@
 @use 'organisms/profile-section';
 @use 'organisms/what-if-bar';
 @use 'organisms/tax-year-summary';
+@use 'organisms/action-list';
 
 // Molecules
 @use 'molecules/theme-toggle';
@@ -25,14 +26,10 @@
 @use 'molecules/feature-placeholder';
 @use 'molecules/segmented-control';
 @use 'molecules/stat-card';
-@use 'molecules/send-to';
-@use 'molecules/handoff-chip';
 @use 'molecules/download-pdf';
 @use 'molecules/category-row';
 @use 'molecules/timeline';
 @use 'molecules/step-progress';
-@use 'molecules/choice-list';
-@use 'molecules/plan-step';
 
 // Organisms
 @use 'organisms/app-shell';

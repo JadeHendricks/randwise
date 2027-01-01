@@ -16,9 +16,6 @@
         </button>
       }
     </div>
-    @if (fromLabel(); as source) {
-      <rw-handoff-chip [source]="source" (undo)="context.undoBudget()" />
-    }
     @if (context.budgetIsExample()) {
       <p class="budget__text">
         This is an example: a 50/30/20 split of the take-home pay from your Salary figures. Change
@@ -252,9 +249,6 @@
         </div>
       </rw-card>
 
-      <rw-card class="budget__card" padding="lg">
-        <rw-send-to [exclude]="'budget'" (sendTo)="sendTo($event)" />
-      </rw-card>
     }
 
     @if (taxNote(); as note) {

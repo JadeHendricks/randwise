@@ -7,7 +7,6 @@ import { TaxYearStatus } from '../../core/data/tax-year.schema';
 import { TaxYearService } from '../../core/data/tax-year.service';
 import { roundRand } from '../../core/engine';
 import { ReportModel } from '../../core/pdf/report-model';
-import { HANDOFF_SOURCE_LABELS, SendTargetId } from '../../core/plan/handoff';
 import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { RA_LIMITS, RaInputs } from '../../core/ra/ra-inputs';
 import { AmountField } from '../../shared/atoms/amount-field/amount-field';
@@ -22,8 +21,6 @@ import { Money } from '../../shared/atoms/money/money';
 import { RingGauge } from '../../shared/atoms/ring-gauge/ring-gauge';
 import { formatPercent, formatRand, formatRandCompact } from '../../shared/format/format-rand';
 import { DownloadPdf } from '../../shared/molecules/download-pdf/download-pdf';
-import { HandoffChip } from '../../shared/molecules/handoff-chip/handoff-chip';
-import { SendTo } from '../../shared/molecules/send-to/send-to';
 import { StatCard } from '../../shared/molecules/stat-card/stat-card';
 import { buildRaReport } from './ra-report';
 
@@ -65,13 +62,11 @@ interface YearRow {
     Card,
     Chip,
     DownloadPdf,
-    HandoffChip,
     Icon,
     LineChart,
     LiveRegion,
     Money,
     RingGauge,
-    SendTo,
     StatCard,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,11 +92,6 @@ export class RaPage {
 
   protected readonly inputs = this.context.ra;
   protected readonly assumptions = this.rates.assumptions;
-
-  protected readonly fromLabel = computed(() => {
-    const from = this.context.raFrom();
-    return from ? HANDOFF_SOURCE_LABELS[from] : null;
-  });
 
   protected readonly intro = computed(() => {
     const { contributionMonthly, grossMonthly } = this.inputs();
@@ -244,10 +234,6 @@ export class RaPage {
 
   protected rand(amount: number): string {
     return formatRand(amount);
-  }
-
-  protected sendTo(target: SendTargetId): void {
-    this.context.sendFromRa(target);
   }
 
   protected set(field: keyof RaInputs, value: number): void {

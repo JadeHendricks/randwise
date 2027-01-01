@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { TODAY } from '../../core/data/data-source';
-import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { LIVE_REGION_SETTLE_MS } from '../../shared/atoms/live-region/live-region';
 import { FakeMatchMedia, installFakeMatchMedia } from '../../testing/fake-match-media';
 import { provideTestData } from '../../testing/tax-data-fixtures';
@@ -297,30 +296,6 @@ describe('RetirePage', () => {
     expect(hints).toContain(
       'The share of the balance you draw each year. The law allows 2,5% to 17,5%.',
     );
-  });
-
-  it('shows a From Salary chip after a handoff and Undo restores the earlier local values', async () => {
-    const { fixture, root } = await render();
-    const plan = TestBed.inject(PlanContextStore);
-    plan.updateRetire({ age: 45, grossMonthly: 50_000 });
-    plan.send('retire', 'salary', {
-      grossMonthly: 30_000,
-      age: 40,
-      medicalMembers: 0,
-      employeeRetirementMonthly: 0,
-      employerRetirementMonthly: 0,
-    });
-    await fixture.whenStable();
-    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Salary');
-    expect(field(root, 'Current age').value).toBe('40');
-
-    const undo = root.querySelector<HTMLButtonElement>('.rw-handoff-chip__undo');
-    expect(undo?.getAttribute('aria-label')).toBe('Undo figures from Salary');
-    undo?.click();
-    await fixture.whenStable();
-    expect(field(root, 'Current age').value).toBe('45');
-    expect(field(root, 'Gross pay per month').value).toBe('50000');
-    expect(root.querySelector('rw-handoff-chip')).toBeNull();
   });
 
   it('gives every input an accessible label', async () => {

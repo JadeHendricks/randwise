@@ -90,3 +90,15 @@
 - Transfer attorney and bond registration costs are illustrative estimates in
   `core/engine/home-costs.ts`, not tariffs. Get a quote before relying on them.
 - Debt interest is a twelfth of the yearly rate each month; account fees are not modelled.
+
+## Advisor
+
+- Tasks 11 and 12 shipped together: the engine had no screen without Task 12.
+- Provider fees in assets/data/products.json were checked on 1 January 2027 from provider pages and
+  search results quoting their fact sheets. The etfSA fee could not be verified and is marked so.
+  Only Nedgroup was verified among bank money market funds.
+- The advisor suggests putting half of the spare money into the RA, within the unused deduction.
+- The bond rule compares the bond rate with the expected return less tax at 40% inclusion.
+- Filing season dates are usual dates; SARS announces them each year.
+- The handoff plumbing under "Send to" is still in the stores and slices, now unused by any screen.
+  It is safe to delete in a follow-up.

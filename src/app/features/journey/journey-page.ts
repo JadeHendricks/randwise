@@ -9,7 +9,6 @@ import { JourneyMilestoneKind, RefundMode, roundRand } from '../../core/engine';
 import { JourneyWarning } from '../../core/journey/estimate-journey';
 import { JOURNEY_LIMITS, JourneyInputs } from '../../core/journey/journey-inputs';
 import { ReportModel } from '../../core/pdf/report-model';
-import { HANDOFF_SOURCE_LABELS, SendTargetId } from '../../core/plan/handoff';
 import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { AmountField } from '../../shared/atoms/amount-field/amount-field';
 import { Button } from '../../shared/atoms/button/button';
@@ -22,12 +21,10 @@ import { Money } from '../../shared/atoms/money/money';
 import { RingGauge } from '../../shared/atoms/ring-gauge/ring-gauge';
 import { formatPercent, formatRand, formatRandCompact } from '../../shared/format/format-rand';
 import { DownloadPdf } from '../../shared/molecules/download-pdf/download-pdf';
-import { HandoffChip } from '../../shared/molecules/handoff-chip/handoff-chip';
 import {
   SegmentedControl,
   SegmentedOption,
 } from '../../shared/molecules/segmented-control/segmented-control';
-import { SendTo } from '../../shared/molecules/send-to/send-to';
 import { Timeline, TimelineItem } from '../../shared/molecules/timeline/timeline';
 import { buildJourneyReport } from './journey-report';
 
@@ -92,14 +89,12 @@ function randText(amount: number): string {
     Card,
     Chip,
     DownloadPdf,
-    HandoffChip,
     Icon,
     LineChart,
     LiveRegion,
     Money,
     RingGauge,
     SegmentedControl,
-    SendTo,
     Timeline,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,11 +123,6 @@ export class JourneyPage {
 
   protected readonly inputs = this.context.journey;
   protected readonly assumptions = this.rates.assumptions;
-
-  protected readonly fromLabel = computed(() => {
-    const from = this.context.journeyFrom();
-    return from ? HANDOFF_SOURCE_LABELS[from] : null;
-  });
 
   protected readonly overChoice = computed<OverChoice>(() =>
     this.inputs().allowOverContribution ? 'yes' : 'no',
@@ -319,10 +309,6 @@ export class JourneyPage {
     if (!data || !rules) return null;
     return `Based on tax year ${taxYearLabel(data.taxYear)}, ${STATUS_WORDS[data.status]} data checked ${formatShortDate(data.verifiedOn)}. Year 1 is the current tax year; income, payroll retirement contributions and the RA contribution rise once a year, and the table shows each year's age at its start. RA contributions are paid at the end of each month. A tax refund is invested at the end of the year it relates to and counts toward that year's TFSA limit (${formatRand(rules.annualLimit)} a year, ${formatRand(rules.lifetimeLimit)} for life); with lower PAYE it is invested monthly instead. The monthly top-up goes in first, then the refund. Every year is taxed with this year's tax tables, which are not raised for inflation, so later tax savings are on the high side. Estimates only; kept for this tab only.`;
   });
-
-  protected sendTo(target: SendTargetId): void {
-    this.context.sendFromJourney(target);
-  }
 
   protected set(
     field: Exclude<keyof JourneyInputs, 'refundMode' | 'allowOverContribution'>,
