@@ -6,12 +6,15 @@
 - `npm run check` runs lint, the app tests and the script tests.
 - Fixed the dark-theme focus ring on the yellow hero card.
 
-### Open issues
+## Task 2: local live data helper (done)
 
-- Many app specs expect the values in the committed `src/assets/data/rates.json`. `npm start` can
-  refresh that file, and 35 tests then fail until the change is reverted. Fix before Task 2 or 3 by
-  giving those specs fixed test data.
+- `npm start` runs the helper on port 4300 next to the dev server; `GET /api/live-data` returns
+  checked tax-year and rates JSON. Nothing in the app reads it yet.
+- Fixed the SARS parser for the live pages: it could not read the 2027 brackets, rebates,
+  thresholds or medical credits.
+- Specs now read a pinned rates snapshot, which closes the Task 1 open issue.
+- Carried forward until Task 4: s11F deduction, living-annuity limits, CGT, earliest RA age.
 
 ## Next
 
-Task 2: local live data helper (`GET /api/live-data`).
+Task 3: the app uses the live data.

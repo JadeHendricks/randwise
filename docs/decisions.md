@@ -11,3 +11,13 @@
 - "Clear my data" removes both keys and reloads the page, which resets every store in one step.
 - "Clear my data" sits in the footer: it is reachable from every page, and the dashboard's dark
   privacy card may not hold buttons.
+
+## Live data helper
+
+- The helper binds to 127.0.0.1 only and has one read-only route.
+- The bundled file for a year is the comparison baseline, so a value that moved more than 25% or
+  failed a check falls back to it.
+- Next year is left out until its brackets are scraped; otherwise it would be this year relabelled.
+- A result with nothing fetched is never cached.
+- A partly failed result is cached for 6 hours like any other.
+- `prestart` still refreshes `rates.json` as before. Specs read `testing/pinned-rates.json`.
