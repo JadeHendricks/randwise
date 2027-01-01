@@ -159,3 +159,11 @@ export { transferDuty, upfrontCosts } from './home-costs';
 export type { UpfrontCosts } from './home-costs';
 export { netWorth } from './net-worth';
 export type { NetWorth, NetWorthItem } from './net-worth';
+export { advise, feeCost, healthScore } from './advisor';
+export type {
+  AdvisorFacts,
+  AdvisorThresholds,
+  HealthScore,
+  Recommendation,
+  RecommendationStatus,
+} from './advisor';
