@@ -21,3 +21,10 @@
 - A result with nothing fetched is never cached.
 - A partly failed result is cached for 6 hours like any other.
 - `prestart` still refreshes `rates.json` as before. Specs read `testing/pinned-rates.json`.
+
+## Live data in the app
+
+- A live value never changes a file's status to verified; only a person does that.
+- The startup fetch is not awaited, so a slow SARS page never delays the first paint.
+- An untouched plan follows new rates. Once any plan figure is edited, that plan keeps all of its
+  figures, including the rate assumptions.

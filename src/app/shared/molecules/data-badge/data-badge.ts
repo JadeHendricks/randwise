@@ -10,6 +10,8 @@ import {
 } from '@angular/core';
 
 import { formatLongDate, formatShortDate } from '../../../core/data/format-date';
+import { LiveDataService } from '../../../core/data/live-data.service';
+import { describeOrigin } from './describe-origin';
 import { RATE_KEYS, RateEntry } from '../../../core/data/rates.schema';
 import { RatesService } from '../../../core/data/rates.service';
 import { taxYearLabel } from '../../../core/data/tax-calendar';
@@ -102,6 +104,18 @@ function sourceText(url: string): string {
         </p>
       }
 
+      @if (origin(); as origin) {
+        <h2 class="rw-data-badge__heading">Live check</h2>
+        <p class="rw-data-badge__text rw-data-badge__live">{{ origin.sentence }}</p>
+        @if (fallbackFields().length > 0) {
+          <p class="rw-data-badge__text">Using the values shipped with the app for:</p>
+          <ul class="rw-data-badge__list rw-data-badge__fallbacks">
+            @for (field of fallbackFields(); track field) {
+              <li class="rw-data-badge__item">{{ field }}</li>
+            }
+          </ul>
+        }
+      }
       <h2 class="rw-data-badge__heading">Sources</h2>
       @if (sources().length > 0) {
         <ul class="rw-data-badge__list">
@@ -166,6 +180,12 @@ function sourceText(url: string): string {
 export class DataBadge {
   private readonly taxYears = inject(TaxYearService);
   private readonly ratesService = inject(RatesService);
+  private readonly live = inject(LiveDataService);
+  protected readonly fallbackFields = this.live.fallbackFields;
+  protected readonly origin = computed(() => {
+    const origin = this.live.origin();
+    return origin ? describeOrigin(origin) : null;
+  });
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
 
   protected readonly panelId = `rw-data-badge-panel-${nextPanelId++}`;
@@ -187,8 +207,10 @@ export class DataBadge {
     const data = this.taxYear();
     const asOf = this.ratesService.ratesAsOf();
     const rates = asOf ? `rates ${formatShortDate(asOf)}` : 'rates unavailable';
+    const origin = this.origin();
+    const from = origin ? [origin.label] : [];
     if (data === null) {
-      return ['Tax data unavailable', rates];
+      return ['Tax data unavailable', rates, ...from];
     }
     let checked: string;
     if (this.stale()) {
@@ -198,7 +220,7 @@ export class DataBadge {
     } else {
       checked = `verified ${formatShortDate(data.verifiedOn)}`;
     }
-    return [`Tax year ${taxYearLabel(data.taxYear)}`, checked, rates];
+    return [`Tax year ${taxYearLabel(data.taxYear)}`, checked, rates, ...from];
   });
 
   // Starts with the visible words (WCAG 2.5.3) and adds the status and the action.

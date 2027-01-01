@@ -75,6 +75,7 @@ import {
 import { sanitiseRaPlan } from '../ra/ra-inputs';
 import { sanitiseRetirePlan } from '../retire/retire-inputs';
 import { SalaryEstimator } from '../salary/salary-estimator';
+import { followDefaults } from './follow-defaults';
 import type { AmountBasis, SalaryInputs } from '../salary/salary-inputs';
 import { SalaryInputsStore } from '../salary/salary-inputs.store';
 import {
@@ -200,11 +201,11 @@ export class PlanContextStore {
   private readonly salary = inject(SalaryInputsStore);
   private readonly estimator = inject(SalaryEstimator);
   private readonly taxYears = inject(TaxYearService);
-  private readonly assumptions = inject(RatesService).assumptions();
-  // Read once: the bundled rates never change while the app runs.
-  private readonly raPlanDefaults = raPlanDefaults(this.assumptions);
-  private readonly retirePlanDefaults = retirePlanDefaults(this.assumptions);
-  private readonly journeyPlanDefaults = journeyPlanDefaults(this.assumptions);
+  private readonly assumptions = inject(RatesService).assumptions;
+  // Computed: the live rates replace the bundled ones shortly after startup.
+  private readonly raPlanDefaults = computed(() => raPlanDefaults(this.assumptions()));
+  private readonly retirePlanDefaults = computed(() => retirePlanDefaults(this.assumptions()));
+  private readonly journeyPlanDefaults = computed(() => journeyPlanDefaults(this.assumptions()));
 
   private readonly handoffs = signal<Handoffs>({});
   private nextId = 1;
@@ -213,14 +214,14 @@ export class PlanContextStore {
   // The saved slices, shaped as a linkedSignal's "previous" value so a first computation starts
   // from them (and a send made before then is applied on top).
   private readonly savedRa = restored(this.session.read('ra'), (saved) =>
-    restorePlanSlice(saved, this.raPlanDefaults, sanitiseRaPlan),
+    restorePlanSlice(saved, this.raPlanDefaults(), sanitiseRaPlan),
   );
   private readonly savedRetire = restored(this.session.read('retire'), (saved) =>
-    restorePlanSlice(saved, this.retirePlanDefaults, sanitiseRetirePlan),
+    restorePlanSlice(saved, this.retirePlanDefaults(), sanitiseRetirePlan),
   );
   private readonly savedBudget = restored(this.session.read('budget'), restoreBudgetSlice);
   private readonly savedJourney = restored(this.session.read('journey'), (saved) =>
-    restoreJourneySlice(saved, this.journeyPlanDefaults),
+    restoreJourneySlice(saved, this.journeyPlanDefaults()),
   );
 
   /** The shared figures, read live from the Salary inputs and estimate. */
@@ -231,10 +232,24 @@ export class PlanContextStore {
   readonly raHandoff = computed<Handoff<'ra'> | null>(() => this.handoffs().ra ?? null);
 
   // A new handoff (a new object) resets local salary edits to the sent values; see `nextRaSlice`.
-  private readonly raSlice = linkedSignal<Handoff<'ra'> | null, RaSlice>({
-    source: this.raHandoff,
-    computation: (handoff, previous) =>
-      nextRaSlice(handoff, previous ?? this.savedRa, this.raPlanDefaults),
+  private readonly raSlice = linkedSignal({
+    source: computed(() => ({ handoff: this.raHandoff(), defaults: this.raPlanDefaults() })),
+    computation: (
+      { handoff, defaults },
+      previous?: {
+        source: { handoff: Handoff<'ra'> | null };
+        value: RaSlice;
+      },
+    ): RaSlice => {
+      const before = previous
+        ? { source: previous.source.handoff, value: previous.value }
+        : this.savedRa;
+      return nextRaSlice(
+        handoff,
+        before && { ...before, value: followDefaults(before.value, defaults) },
+        defaults,
+      );
+    },
   });
 
   /** The inputs the RA calculator works from: the Salary profile live until overridden. */
@@ -280,10 +295,27 @@ export class PlanContextStore {
   readonly retireHandoff = computed<Handoff<'retire'> | null>(() => this.handoffs().retire ?? null);
 
   // Same shape as `raSlice`: a new Retire handoff resets local salary edits to the sent values.
-  private readonly retireSlice = linkedSignal<Handoff<'retire'> | null, RetireSlice>({
-    source: this.retireHandoff,
-    computation: (handoff, previous) =>
-      nextRetireSlice(handoff, previous ?? this.savedRetire, this.retirePlanDefaults),
+  private readonly retireSlice = linkedSignal({
+    source: computed(() => ({
+      handoff: this.retireHandoff(),
+      defaults: this.retirePlanDefaults(),
+    })),
+    computation: (
+      { handoff, defaults },
+      previous?: {
+        source: { handoff: Handoff<'retire'> | null };
+        value: RetireSlice;
+      },
+    ): RetireSlice => {
+      const before = previous
+        ? { source: previous.source.handoff, value: previous.value }
+        : this.savedRetire;
+      return nextRetireSlice(
+        handoff,
+        before && { ...before, value: followDefaults(before.value, defaults) },
+        defaults,
+      );
+    },
   });
 
   /** The inputs the Retire at 55 page works from: the Salary profile live until overridden. */
@@ -402,10 +434,27 @@ export class PlanContextStore {
   );
 
   // Same shape as `raSlice`: a new Journey handoff resets local salary edits to the sent values.
-  private readonly journeySlice = linkedSignal<Handoff<'journey'> | null, JourneySlice>({
-    source: this.journeyHandoff,
-    computation: (handoff, previous) =>
-      nextJourneySlice(handoff, previous ?? this.savedJourney, this.journeyPlanDefaults),
+  private readonly journeySlice = linkedSignal({
+    source: computed(() => ({
+      handoff: this.journeyHandoff(),
+      defaults: this.journeyPlanDefaults(),
+    })),
+    computation: (
+      { handoff, defaults },
+      previous?: {
+        source: { handoff: Handoff<'journey'> | null };
+        value: JourneySlice;
+      },
+    ): JourneySlice => {
+      const before = previous
+        ? { source: previous.source.handoff, value: previous.value }
+        : this.savedJourney;
+      return nextJourneySlice(
+        handoff,
+        before && { ...before, value: followDefaults(before.value, defaults) },
+        defaults,
+      );
+    },
   });
 
   /** The inputs the Journey page works from: the Salary profile live until overridden. */
@@ -647,12 +696,12 @@ export class PlanContextStore {
     // that would keep the sent values. Setting AFTER the dismissal makes the restored state win,
     // because a linkedSignal `set` first brings the signal up to date and then overwrites it.
     this.dismiss('ra');
-    this.raSlice.set(restored);
+    this.raSlice.set(followDefaults(restored, this.raPlanDefaults()));
   }
 
   resetRa(): void {
     this.dismiss('ra');
-    this.raSlice.set(freshRaSlice(this.raPlanDefaults));
+    this.raSlice.set(freshRaSlice(this.raPlanDefaults()));
   }
 
   updateRetire(patch: Partial<RetireInputs>): void {
@@ -667,12 +716,12 @@ export class PlanContextStore {
     // that would keep the sent values. Setting AFTER the dismissal makes the restored state win,
     // because a linkedSignal `set` first brings the signal up to date and then overwrites it.
     this.dismiss('retire');
-    this.retireSlice.set(restored);
+    this.retireSlice.set(followDefaults(restored, this.retirePlanDefaults()));
   }
 
   resetRetire(): void {
     this.dismiss('retire');
-    this.retireSlice.set(freshRetireSlice(this.retirePlanDefaults));
+    this.retireSlice.set(freshRetireSlice(this.retirePlanDefaults()));
   }
 
   updateJourney(patch: Partial<JourneyInputs>): void {
@@ -687,12 +736,12 @@ export class PlanContextStore {
     // that would keep the sent values. Setting AFTER the dismissal makes the restored state win,
     // because a linkedSignal `set` first brings the signal up to date and then overwrites it.
     this.dismiss('journey');
-    this.journeySlice.set(restored);
+    this.journeySlice.set(followDefaults(restored, this.journeyPlanDefaults()));
   }
 
   resetJourney(): void {
     this.dismiss('journey');
-    this.journeySlice.set(freshJourneySlice(this.journeyPlanDefaults));
+    this.journeySlice.set(freshJourneySlice(this.journeyPlanDefaults()));
   }
 
   /** The lines in use and the take-home they are measured against; null while there is no good estimate. */
