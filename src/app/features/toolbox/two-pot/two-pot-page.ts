@@ -77,7 +77,7 @@ export class TwoPotPage {
 
   protected readonly intro = computed(() => {
     const { withdrawal, taxableIncomeAnnual, yearsToRetirement } = this.inputs();
-    return `This is an example: a ${formatRand(withdrawal)} withdrawal on a taxable income of ${formatRand(taxableIncomeAnnual)} (from the Pay page), ${yearsText(yearsToRetirement)} before you retire. Change any value; nothing is saved.`;
+    return `This is an example: a ${formatRand(withdrawal)} withdrawal on a taxable income of ${formatRand(taxableIncomeAnnual)} (from the Pay page), ${yearsText(yearsToRetirement)} before you retire. Change any value; kept for this tab only.`;
   });
 
   protected readonly growthHint = computed(() =>

@@ -114,7 +114,7 @@ export class HomeLoanPage {
 
   protected readonly intro = computed(() => {
     const { grossMonthly, deposit, termYears } = this.inputs();
-    return `This is an example: a ${formatRand(grossMonthly)} gross salary (from the Pay page), ${formatRand(deposit)} deposit and a ${termYears}-year bond. Change any value; nothing is saved.`;
+    return `This is an example: a ${formatRand(grossMonthly)} gross salary (from the Pay page), ${formatRand(deposit)} deposit and a ${termYears}-year bond. Change any value; kept for this tab only.`;
   });
 
   protected readonly rateHint = computed(() => {

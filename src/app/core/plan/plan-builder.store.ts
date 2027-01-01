@@ -6,8 +6,14 @@ import { TaxYearService } from '../data/tax-year.service';
 import type { PayPeriod } from '../engine';
 import { estimateSalary } from '../salary/estimate-salary';
 import { SalaryEstimator } from '../salary/salary-estimator';
-import { type AmountBasis, DEFAULT_SALARY_INPUTS, type SalaryInputs } from '../salary/salary-inputs';
+import {
+  type AmountBasis,
+  DEFAULT_SALARY_INPUTS,
+  type SalaryInputs,
+} from '../salary/salary-inputs';
 import { SalaryInputsStore } from '../salary/salary-inputs.store';
+import { isRecord } from '../session/restore';
+import { SessionState } from '../session/session-state';
 import { SEND_TARGETS, type SendTargetId } from './handoff';
 import {
   DEFAULT_PLAN_ANSWERS,
@@ -33,7 +39,7 @@ const FALLBACK_EARLIEST_RETIREMENT_AGE = 55;
 /**
  * The Plan Builder's state: the answers, where the wizard is, and the plan built from them.
  * It is a root service, not part of PlanContextStore, so the answers survive a trip to a
- * calculator and back. Held in memory only: nothing is written to storage.
+ * calculator and back. Kept for the tab's session.
  */
 @Injectable({ providedIn: 'root' })
 export class PlanBuilderStore {
@@ -43,10 +49,12 @@ export class PlanBuilderStore {
   private readonly taxYears = inject(TaxYearService);
   private readonly rates = inject(RatesService);
 
-  private readonly answersState = signal<PlanAnswers>(DEFAULT_PLAN_ANSWERS);
-  private readonly positionState = signal(0);
-  private readonly startedState = signal(false);
-  private readonly reachedSummaryState = signal(false);
+  private readonly session = inject(SessionState);
+  private readonly saved = restorePlanBuilder(this.session.read('planBuilder'));
+  private readonly answersState = signal<PlanAnswers>(this.saved.answers);
+  private readonly positionState = signal(this.saved.position);
+  private readonly startedState = signal(this.saved.started);
+  private readonly reachedSummaryState = signal(this.saved.reachedSummary);
 
   readonly answers = this.answersState.asReadonly();
   /** Index into `questions()`. A value past the last question means the summary. */
@@ -119,6 +127,19 @@ export class PlanBuilderStore {
   // component created without a request (first visit, coming back from a calculator) must not
   // steal focus.
   private headingFocusPending = false;
+
+  constructor() {
+    this.session.keep('planBuilder', () =>
+      this.startedState()
+        ? {
+            answers: this.answersState(),
+            position: this.positionState(),
+            started: true,
+            reachedSummary: this.reachedSummaryState(),
+          }
+        : null,
+    );
+  }
 
   requestHeadingFocus(): void {
     this.headingFocusPending = true;
@@ -217,6 +238,26 @@ export class PlanBuilderStore {
         return routeOf('journey');
     }
   }
+}
+
+function restorePlanBuilder(saved: Record<string, unknown> | null) {
+  const raw = saved?.['answers'];
+  const answers = isRecord(raw)
+    ? sanitisePlanAnswers(raw, DEFAULT_PLAN_ANSWERS)
+    : DEFAULT_PLAN_ANSWERS;
+  // Why: without a goal there is no summary, so the position stops at the last question.
+  const count = planQuestions(answers).length;
+  const last = answers.goal === null ? count - 1 : count;
+  const position = saved?.['position'];
+  return {
+    answers,
+    position:
+      typeof position === 'number' && Number.isInteger(position)
+        ? Math.min(last, Math.max(0, position))
+        : 0,
+    started: saved?.['started'] === true,
+    reachedSummary: saved?.['reachedSummary'] === true,
+  };
 }
 
 function routeOf(id: SendTargetId): string {

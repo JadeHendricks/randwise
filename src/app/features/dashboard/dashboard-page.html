@@ -32,7 +32,9 @@
     @if (item.path === 'ra') {
       <rw-bento-tile class="dashboard__ra" [item]="item">
         @if (raFigures(); as ra) {
-          <p class="dashboard__ra-label">{{ context.raIsExample() ? 'Illustrative RA' : 'Your RA' }}</p>
+          <p class="dashboard__ra-label">
+            {{ context.raIsExample() ? 'Illustrative RA' : 'Your RA' }}
+          </p>
           <p class="dashboard__ra-figure">
             {{ ra.headroomAnnual }} a year ({{ ra.headroomMonthly }} a month) of tax-deductible room
           </p>
@@ -50,8 +52,8 @@
             {{ context.retireIsExample() ? 'Illustrative plan' : 'Your plan' }}
           </p>
           <p class="dashboard__retire-figure">
-            {{ retire.required }} a month to retire at {{ retire.age }} on {{ retire.goal }} a
-            month (today's money)
+            {{ retire.required }} a month to retire at {{ retire.age }} on {{ retire.goal }} a month
+            (today's money)
           </p>
           <p class="dashboard__retire-figure">On track: {{ retire.onTrack }}</p>
         } @else {
@@ -98,9 +100,10 @@
   }
 
   <rw-card class="dashboard__privacy" variant="dark">
-    <h2 class="dashboard__privacy-title">Nothing is saved</h2>
+    <h2 class="dashboard__privacy-title">Kept for this tab only</h2>
     <p class="dashboard__privacy-text">
-      Randwise runs on your device. Your numbers stay in this tab and disappear when you close it.
+      Randwise runs on your device. Your numbers survive a reload and disappear when you close this
+      tab.
     </p>
   </rw-card>
 </section>

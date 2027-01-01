@@ -138,7 +138,7 @@ export class RetirePage {
 
   protected readonly intro = computed(() => {
     const { goalNetMonthly, retirementAge, grossMonthly } = this.inputs();
-    return `This is an example: ${randText(goalNetMonthly)} a month in today's money from age ${retirementAge}, on a ${randText(grossMonthly)} salary. Change any value; nothing is saved.`;
+    return `This is an example: ${randText(goalNetMonthly)} a month in today's money from age ${retirementAge}, on a ${randText(grossMonthly)} salary. Change any value; kept for this tab only.`;
   });
 
   protected readonly retirementAgeHint = computed(() => {

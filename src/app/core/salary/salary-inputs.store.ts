@@ -1,20 +1,32 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { MONTHS_PER_YEAR, type PayPeriod, roundRand } from '../engine';
+import { isRecord } from '../session/restore';
+import { SessionState } from '../session/session-state';
 import { DEFAULT_SALARY_INPUTS, type SalaryInputs, sanitiseSalaryInputs } from './salary-inputs';
 
 /**
  * The one Salary situation shared by the Pay page and the dashboard card.
- * Held in memory only: nothing is written to storage, so a reload starts from the example again.
+ * Kept for the tab's session (see SessionState), so a reload keeps the figures.
  */
 @Injectable({ providedIn: 'root' })
 export class SalaryInputsStore {
-  private readonly state = signal<SalaryInputs>(DEFAULT_SALARY_INPUTS);
-  private readonly edited = signal(false);
+  private readonly session = inject(SessionState);
+  private readonly saved = this.session.read('salary')?.['inputs'];
+  private readonly state = signal<SalaryInputs>(
+    isRecord(this.saved)
+      ? sanitiseSalaryInputs(this.saved, DEFAULT_SALARY_INPUTS)
+      : DEFAULT_SALARY_INPUTS,
+  );
+  private readonly edited = signal(isRecord(this.saved));
 
   readonly inputs = this.state.asReadonly();
   /** True until the first edit, so screens can label the figures as an example. */
   readonly isExample = computed(() => !this.edited());
+
+  constructor() {
+    this.session.keep('salary', () => (this.edited() ? { inputs: this.state() } : null));
+  }
 
   /** Merges a patch after sanitising it (see `sanitiseSalaryInputs`). */
   update(patch: Partial<SalaryInputs>): void {

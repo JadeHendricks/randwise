@@ -398,7 +398,7 @@ describe('RetirePage', () => {
     const note = text(root.querySelector('.retire__note'));
     expect(note).toContain('Based on tax year 2026/27, draft data checked 22 Oct 2026.');
     expect(note).toContain('not raised for inflation');
-    expect(note).toContain('nothing is saved');
+    expect(note).toContain('kept for this tab only');
   });
 
   it('shows an unavailable card without tax data', async () => {
