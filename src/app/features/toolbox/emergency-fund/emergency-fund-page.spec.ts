@@ -235,6 +235,6 @@ describe('EmergencyFundPage', () => {
 
   it('says that nothing is saved', async () => {
     const { root } = await render();
-    expect(text(root.querySelector('.tool__results > .tool__note'))).toContain('Nothing is saved');
+    expect(text(root.querySelector('.tool__results > .tool__note'))).toContain('Kept for this tab only');
   });
 });

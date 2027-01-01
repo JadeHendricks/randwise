@@ -140,7 +140,7 @@ export class JourneyPage {
 
   protected readonly intro = computed(() => {
     const { retirementAge, grossMonthly, contributionMonthly, tfsaTopUpMonthly } = this.inputs();
-    return `This is an example: ${randText(contributionMonthly)} a month to an RA and ${randText(tfsaTopUpMonthly)} a month to a TFSA until age ${retirementAge}, on a ${randText(grossMonthly)} salary. The RA tax refund also goes into the TFSA. Change any value; nothing is saved.`;
+    return `This is an example: ${randText(contributionMonthly)} a month to an RA and ${randText(tfsaTopUpMonthly)} a month to a TFSA until age ${retirementAge}, on a ${randText(grossMonthly)} salary. The RA tax refund also goes into the TFSA. Change any value; kept for this tab only.`;
   });
 
   protected readonly retirementAgeHint = computed(() => {
@@ -317,7 +317,7 @@ export class JourneyPage {
     const data = this.taxYears.taxYear();
     const rules = this.context.journeyRules();
     if (!data || !rules) return null;
-    return `Based on tax year ${taxYearLabel(data.taxYear)}, ${STATUS_WORDS[data.status]} data checked ${formatShortDate(data.verifiedOn)}. Year 1 is the current tax year; income, payroll retirement contributions and the RA contribution rise once a year, and the table shows each year's age at its start. RA contributions are paid at the end of each month. A tax refund is invested at the end of the year it relates to and counts toward that year's TFSA limit (${formatRand(rules.annualLimit)} a year, ${formatRand(rules.lifetimeLimit)} for life); with lower PAYE it is invested monthly instead. The monthly top-up goes in first, then the refund. Every year is taxed with this year's tax tables, which are not raised for inflation, so later tax savings are on the high side. Estimates only; nothing is saved.`;
+    return `Based on tax year ${taxYearLabel(data.taxYear)}, ${STATUS_WORDS[data.status]} data checked ${formatShortDate(data.verifiedOn)}. Year 1 is the current tax year; income, payroll retirement contributions and the RA contribution rise once a year, and the table shows each year's age at its start. RA contributions are paid at the end of each month. A tax refund is invested at the end of the year it relates to and counts toward that year's TFSA limit (${formatRand(rules.annualLimit)} a year, ${formatRand(rules.lifetimeLimit)} for life); with lower PAYE it is invested monthly instead. The monthly top-up goes in first, then the refund. Every year is taxed with this year's tax tables, which are not raised for inflation, so later tax savings are on the high side. Estimates only; kept for this tab only.`;
   });
 
   protected sendTo(target: SendTargetId): void {

@@ -103,7 +103,7 @@ export class EmergencyFundPage {
 
   protected readonly intro = computed(() => {
     const { monthlyExpenses, targetMonths, monthlyContribution } = this.inputs();
-    return `This is an example: ${formatRand(monthlyExpenses)} of essentials for ${targetMonths} months, saving ${formatRand(monthlyContribution)} a month. Change any value; nothing is saved.`;
+    return `This is an example: ${formatRand(monthlyExpenses)} of essentials for ${targetMonths} months, saving ${formatRand(monthlyContribution)} a month. Change any value; kept for this tab only.`;
   });
 
   protected readonly rateHint = computed(() => {

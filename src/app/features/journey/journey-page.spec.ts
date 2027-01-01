@@ -294,7 +294,7 @@ describe('JourneyPage', () => {
     expect(note).toContain('draft');
     expect(note).toContain('R 46 000,00 a year, R 500 000,00 for life');
     expect(note).toContain('not raised for inflation');
-    expect(note).toContain('nothing is saved');
+    expect(note).toContain('kept for this tab only');
   });
 
   it('has a polite live region for the result', async () => {

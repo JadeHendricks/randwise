@@ -109,7 +109,7 @@ export class TfsaComparePage {
 
   protected readonly intro = computed(() => {
     const { lumpSum, years, marginalRatePercent } = this.inputs();
-    return `This is an example: ${formatRand(lumpSum)} invested for ${yearsText(years)}, taxed at a marginal rate of ${formatPercent(marginalRatePercent / 100, 2)} (from the Pay page). Change any value; nothing is saved.`;
+    return `This is an example: ${formatRand(lumpSum)} invested for ${yearsText(years)}, taxed at a marginal rate of ${formatPercent(marginalRatePercent / 100, 2)} (from the Pay page). Change any value; kept for this tab only.`;
   });
 
   protected readonly returnHint = computed(() => {

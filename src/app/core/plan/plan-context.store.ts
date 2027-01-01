@@ -72,9 +72,17 @@ import {
   nextRetireSlice,
   undoRetire as undoRetireSlice,
 } from '../retire/retire-slice';
+import { sanitiseRaPlan } from '../ra/ra-inputs';
+import { sanitiseRetirePlan } from '../retire/retire-inputs';
 import { SalaryEstimator } from '../salary/salary-estimator';
 import type { AmountBasis, SalaryInputs } from '../salary/salary-inputs';
 import { SalaryInputsStore } from '../salary/salary-inputs.store';
+import {
+  restoreBudgetSlice,
+  restoreJourneySlice,
+  restorePlanSlice,
+} from '../session/restore-slices';
+import { SessionState } from '../session/session-state';
 import type {
   Handoff,
   HandoffSource,
@@ -88,6 +96,21 @@ import {
   profileFromSalary,
   raHandoffFrom,
 } from './plan-profile';
+
+/** A saved section as the "previous" value of a linkedSignal, or undefined when none was saved. */
+function restored<S>(
+  saved: Record<string, unknown> | null,
+  restore: (saved: Record<string, unknown>) => S,
+): { readonly source: null; readonly value: S } | undefined {
+  return saved ? { source: null, value: restore(saved) } : undefined;
+}
+
+/** The slice, if the person changed or was sent anything; null when it is still the example. */
+function touchedPlan<S extends { planEdited: boolean; profile: unknown; from: unknown }>(
+  slice: S,
+): S | null {
+  return slice.planEdited || slice.profile || slice.from ? slice : null;
+}
 
 /** The six RA plan values that RA, Retire at 55 and Journey all share, for a handoff. */
 function raPlanKeys(inputs: RaPlanFields): RaPlanFields {
@@ -168,8 +191,9 @@ type Handoffs = { readonly [T in HandoffTarget]?: Handoff<T> };
 /**
  * The one place calculators share figures. It reads the Salary situation, carries "Send to"
  * handoffs, and holds each calculator's slice (RA, Retire at 55 and Budget). The slice logic lives
- * in pure files under `core/ra`, `core/retire` and `core/budget`, so this store is only wiring. In
- * memory only: nothing is persisted.
+ * in pure files under `core/ra`, `core/retire` and `core/budget`, so this store is only wiring. The
+ * slices are kept for the tab's session; pending handoffs are not, because their values are already
+ * in the slices.
  */
 @Injectable({ providedIn: 'root' })
 export class PlanContextStore {
@@ -185,6 +209,20 @@ export class PlanContextStore {
   private readonly handoffs = signal<Handoffs>({});
   private nextId = 1;
 
+  private readonly session = inject(SessionState);
+  // The saved slices, shaped as a linkedSignal's "previous" value so a first computation starts
+  // from them (and a send made before then is applied on top).
+  private readonly savedRa = restored(this.session.read('ra'), (saved) =>
+    restorePlanSlice(saved, this.raPlanDefaults, sanitiseRaPlan),
+  );
+  private readonly savedRetire = restored(this.session.read('retire'), (saved) =>
+    restorePlanSlice(saved, this.retirePlanDefaults, sanitiseRetirePlan),
+  );
+  private readonly savedBudget = restored(this.session.read('budget'), restoreBudgetSlice);
+  private readonly savedJourney = restored(this.session.read('journey'), (saved) =>
+    restoreJourneySlice(saved, this.journeyPlanDefaults),
+  );
+
   /** The shared figures, read live from the Salary inputs and estimate. */
   readonly profile = computed<PlanProfile>(() =>
     profileFromSalary(this.salary.inputs(), this.estimator.estimate()),
@@ -195,7 +233,8 @@ export class PlanContextStore {
   // A new handoff (a new object) resets local salary edits to the sent values; see `nextRaSlice`.
   private readonly raSlice = linkedSignal<Handoff<'ra'> | null, RaSlice>({
     source: this.raHandoff,
-    computation: (handoff, previous) => nextRaSlice(handoff, previous, this.raPlanDefaults),
+    computation: (handoff, previous) =>
+      nextRaSlice(handoff, previous ?? this.savedRa, this.raPlanDefaults),
   });
 
   /** The inputs the RA calculator works from: the Salary profile live until overridden. */
@@ -238,15 +277,13 @@ export class PlanContextStore {
     };
   });
 
-  readonly retireHandoff = computed<Handoff<'retire'> | null>(
-    () => this.handoffs().retire ?? null,
-  );
+  readonly retireHandoff = computed<Handoff<'retire'> | null>(() => this.handoffs().retire ?? null);
 
   // Same shape as `raSlice`: a new Retire handoff resets local salary edits to the sent values.
   private readonly retireSlice = linkedSignal<Handoff<'retire'> | null, RetireSlice>({
     source: this.retireHandoff,
     computation: (handoff, previous) =>
-      nextRetireSlice(handoff, previous, this.retirePlanDefaults),
+      nextRetireSlice(handoff, previous ?? this.savedRetire, this.retirePlanDefaults),
   });
 
   /** The inputs the Retire at 55 page works from: the Salary profile live until overridden. */
@@ -297,7 +334,11 @@ export class PlanContextStore {
     // Why untracked: the live Salary inputs are only read to keep the other deductions on a send
     // that has none. A Salary edit must not reset the slice.
     computation: (handoff, previous) =>
-      nextBudgetSlice(handoff, previous, untracked(() => this.salary.inputs())),
+      nextBudgetSlice(
+        handoff,
+        previous ?? this.savedBudget,
+        untracked(() => this.salary.inputs()),
+      ),
   });
 
   /** The income the Budget page works from: the Salary inputs live until overridden. */
@@ -364,7 +405,7 @@ export class PlanContextStore {
   private readonly journeySlice = linkedSignal<Handoff<'journey'> | null, JourneySlice>({
     source: this.journeyHandoff,
     computation: (handoff, previous) =>
-      nextJourneySlice(handoff, previous, this.journeyPlanDefaults),
+      nextJourneySlice(handoff, previous ?? this.savedJourney, this.journeyPlanDefaults),
   });
 
   /** The inputs the Journey page works from: the Salary profile live until overridden. */
@@ -408,6 +449,18 @@ export class PlanContextStore {
       retirementAge: result.ages.retirementAge,
     };
   });
+
+  constructor() {
+    // Untouched slices are not saved, so the examples keep following the tax and rate data.
+    this.session.keep('ra', () => touchedPlan(this.raSlice()));
+    this.session.keep('retire', () => touchedPlan(this.retireSlice()));
+    this.session.keep('journey', () => touchedPlan(this.journeySlice()));
+    this.session.keep('budget', () => {
+      const slice = this.budgetSlice();
+      const { edited, income, categories, sentLines, from } = slice;
+      return edited || income || categories || sentLines || from ? slice : null;
+    });
+  }
 
   /** Sends figures to a calculator. Each call is a new handoff, even with identical values. */
   send<T extends HandoffTarget>(

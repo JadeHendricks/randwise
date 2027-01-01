@@ -337,7 +337,7 @@ describe('BudgetPage', () => {
     expect(note).toContain('draft');
     expect(note).toContain('built on your take-home pay');
     expect(note).toContain('R 46 000,00 a tax year and R 500 000,00 for life');
-    expect(note).toContain('nothing is saved');
+    expect(note).toContain('kept for this tab only');
   });
 
   it('has a polite live region for the result', async () => {

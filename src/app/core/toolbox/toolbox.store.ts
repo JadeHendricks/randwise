@@ -11,6 +11,9 @@ import {
 } from '../engine';
 import { PlanContextStore } from '../plan/plan-context.store';
 import { SalaryEstimator } from '../salary/salary-estimator';
+import { DEFAULT_SALARY_INPUTS } from '../salary/salary-inputs';
+import { restoreOverrides } from '../session/restore';
+import { SessionState } from '../session/session-state';
 import { type EmergencyFundEstimate, estimateEmergencyFund } from './estimate-emergency-fund';
 import { type HomeLoanEstimate, estimateHomeLoan } from './estimate-home-loan';
 import { type InvestmentEstimate, estimateInvestment } from './estimate-investment';
@@ -37,8 +40,8 @@ import {
  * with only the fields the user typed, and its inputs are `{ ...defaults, ...overrides }`, so a
  * field that has not been touched keeps following the published-rate assumptions and the Pay page
  * (income, age, medical aid, marginal rate) and stops following once it is edited. This store is
- * wiring only: the maths is in the pure files under `core/toolbox` and `core/engine`. In memory
- * only: nothing is persisted.
+ * wiring only: the maths is in the pure files under `core/toolbox` and `core/engine`. The overrides
+ * are kept for the tab's session.
  */
 @Injectable({ providedIn: 'root' })
 export class ToolboxStore {
@@ -46,6 +49,8 @@ export class ToolboxStore {
   private readonly taxYears = inject(TaxYearService);
   private readonly estimator = inject(SalaryEstimator);
   private readonly plan = inject(PlanContextStore);
+  private readonly session = inject(SessionState);
+  private readonly saved = this.session.read('toolbox') ?? {};
 
   /** Prime lending rate as a percent, or null when the rates are unavailable. */
   readonly prime = computed<number | null>(() => this.rates.rates()?.prime.valuePercent ?? null);
@@ -89,9 +94,27 @@ export class ToolboxStore {
     return data ? toInvestmentTaxRules(data) : null;
   });
 
+  constructor() {
+    this.session.keep('toolbox', () => {
+      const all = {
+        emergencyFund: this.emergencyFundOverrides(),
+        homeLoan: this.homeLoanOverrides(),
+        twoPot: this.twoPotOverrides(),
+        investment: this.investmentOverrides(),
+      };
+      return Object.values(all).some((overrides) => Object.keys(overrides).length > 0) ? all : null;
+    });
+  }
+
   // Emergency fund ----------------------------------------------------------------------------
 
-  private readonly emergencyFundOverrides = signal<Partial<EmergencyFundInputs>>({});
+  private readonly emergencyFundOverrides = signal<Partial<EmergencyFundInputs>>(
+    restoreOverrides(
+      this.saved['emergencyFund'],
+      emergencyFundDefaults(null),
+      sanitiseEmergencyFund,
+    ),
+  );
 
   readonly emergencyFundInputs = computed<EmergencyFundInputs>(() => ({
     ...emergencyFundDefaults(this.rates.assumptions()),
@@ -118,7 +141,13 @@ export class ToolboxStore {
 
   // Home loan ---------------------------------------------------------------------------------
 
-  private readonly homeLoanOverrides = signal<Partial<HomeLoanInputs>>({});
+  private readonly homeLoanOverrides = signal<Partial<HomeLoanInputs>>(
+    restoreOverrides(
+      this.saved['homeLoan'],
+      { ...homeLoanDefaults(null), grossMonthly: 0 },
+      sanitiseHomeLoan,
+    ),
+  );
 
   readonly homeLoanInputs = computed<HomeLoanInputs>(() => ({
     ...homeLoanDefaults(this.prime()),
@@ -146,7 +175,18 @@ export class ToolboxStore {
 
   // Two-pot withdrawal ------------------------------------------------------------------------
 
-  private readonly twoPotOverrides = signal<Partial<TwoPotInputs>>({});
+  private readonly twoPotOverrides = signal<Partial<TwoPotInputs>>(
+    restoreOverrides(
+      this.saved['twoPot'],
+      {
+        ...twoPotDefaults(null),
+        taxableIncomeAnnual: 0,
+        age: DEFAULT_SALARY_INPUTS.age,
+        medicalMembers: 0,
+      },
+      sanitiseTwoPot,
+    ),
+  );
 
   readonly twoPotInputs = computed<TwoPotInputs>(() => {
     const { taxableIncomeAnnual, age, medicalMembers } = this.pay();
@@ -178,7 +218,13 @@ export class ToolboxStore {
 
   // TFSA against a taxable account ------------------------------------------------------------
 
-  private readonly investmentOverrides = signal<Partial<InvestmentInputs>>({});
+  private readonly investmentOverrides = signal<Partial<InvestmentInputs>>(
+    restoreOverrides(
+      this.saved['investment'],
+      { ...investmentDefaults(null), marginalRatePercent: 0, age: DEFAULT_SALARY_INPUTS.age },
+      sanitiseInvestment,
+    ),
+  );
 
   readonly investmentInputs = computed<InvestmentInputs>(() => {
     const { marginalRatePercent, age } = this.pay();

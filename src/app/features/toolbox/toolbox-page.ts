@@ -21,8 +21,8 @@ import { BentoTile } from '../../shared/molecules/bento-tile/bento-tile';
         }
       </div>
       <p class="toolbox__note">
-        Estimates only, not advice. Nothing is saved: your figures stay in this tab and disappear
-        when you close it.
+        Estimates only, not advice. Your figures are kept for this tab only and disappear when you
+        close it.
       </p>
     </section>
   `,

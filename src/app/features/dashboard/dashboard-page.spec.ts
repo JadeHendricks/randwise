@@ -300,7 +300,9 @@ describe('DashboardPage', () => {
     for (const path of ['/pay', '/ra', '/retire', '/budget', '/journey', '/plan', '/toolbox']) {
       expect(hrefs).toContain(path);
     }
-    expect(root.querySelector('.dashboard__privacy')?.textContent).toContain('Nothing is saved');
+    expect(root.querySelector('.dashboard__privacy')?.textContent).toContain(
+      'Kept for this tab only',
+    );
   });
 });
 

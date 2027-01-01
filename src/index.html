@@ -8,6 +8,20 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="South African personal-finance planner. Estimates only, not financial advice." />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Sets the theme before the app loads, so a saved theme never flashes the other one.
+      // The key matches THEME_KEY in core/session/session-storage.ts.
+      (function () {
+        var saved = null;
+        try {
+          saved = sessionStorage.getItem('randwise:theme');
+        } catch (e) {}
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
   </head>
   <body class="rw-page">
     <rw-root></rw-root>

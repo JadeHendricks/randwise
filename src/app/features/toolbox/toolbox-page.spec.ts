@@ -44,7 +44,7 @@ describe('ToolboxPage', () => {
   it('no longer shows the placeholder card and says nothing is saved', async () => {
     const root = await render();
     expect(root.querySelector('rw-feature-placeholder')).toBeNull();
-    expect(text(root)).toContain('Nothing is saved');
+    expect(text(root)).toContain('kept for this tab only');
     expect(text(root)).toContain('Estimates only');
   });
 });

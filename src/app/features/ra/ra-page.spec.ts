@@ -158,7 +158,7 @@ describe('RaPage', () => {
     const { fixture, root } = await render();
     expect(text(root.querySelector('.ra__inputs rw-chip'))).toBe('Example');
     expect(text(root.querySelector('.ra__intro'))).toBe(
-      'This is an example: R2 000 a month on a R30 000 salary. Change any value; nothing is saved.',
+      'This is an example: R2 000 a month on a R30 000 salary. Change any value; kept for this tab only.',
     );
     await type(fixture, 'Extra RA contribution per month', 3000);
     expect(root.querySelector('.ra__intro')).toBeNull();

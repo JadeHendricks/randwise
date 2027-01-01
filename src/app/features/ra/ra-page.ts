@@ -105,7 +105,7 @@ export class RaPage {
 
   protected readonly intro = computed(() => {
     const { contributionMonthly, grossMonthly } = this.inputs();
-    return `This is an example: R${WHOLE_RAND.format(contributionMonthly)} a month on a R${WHOLE_RAND.format(grossMonthly)} salary. Change any value; nothing is saved.`;
+    return `This is an example: R${WHOLE_RAND.format(contributionMonthly)} a month on a R${WHOLE_RAND.format(grossMonthly)} salary. Change any value; kept for this tab only.`;
   });
 
   protected readonly growthHint = computed(() => {
