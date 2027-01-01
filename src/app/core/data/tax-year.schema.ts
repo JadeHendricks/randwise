@@ -102,6 +102,10 @@ export interface TaxYearFields {
   readonly cgt: Field<Cgt>;
   readonly dividendsWithholdingRate: Field<number>;
   readonly earliestRaRetirementAge: Field<number>;
+  /** Transfer duty on property bought without VAT; `above` and `upTo` are property values. */
+  readonly transferDuty: Field<readonly BracketRow[]>;
+  /** Non-salary taxable income up to which an individual need not pay provisional tax. */
+  readonly provisionalTaxExemption: Field<number>;
 }
 
 export type TaxYearFieldKey = keyof TaxYearFields;
@@ -131,6 +135,8 @@ export const TAX_YEAR_FIELD_KEYS: readonly TaxYearFieldKey[] = [
   'cgt',
   'dividendsWithholdingRate',
   'earliestRaRetirementAge',
+  'transferDuty',
+  'provisionalTaxExemption',
 ];
 
 export const TAX_YEAR_FIELD_LABELS: Record<TaxYearFieldKey, string> = {
@@ -150,4 +156,6 @@ export const TAX_YEAR_FIELD_LABELS: Record<TaxYearFieldKey, string> = {
   cgt: 'Capital gains tax',
   dividendsWithholdingRate: 'Dividends withholding tax',
   earliestRaRetirementAge: 'Earliest retirement annuity retirement age',
+  transferDuty: 'Transfer duty table',
+  provisionalTaxExemption: 'Provisional tax exemption',
 };

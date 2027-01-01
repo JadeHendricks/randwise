@@ -10,7 +10,12 @@ import { validateTaxYearFile } from '../../../src/app/core/data/tax-year.validat
 /** A value that moved more than this from last year is treated as a misread, not a real change. */
 export const MAX_YEAR_CHANGE = 0.25;
 
-const BRACKET_KEYS = ['incomeTaxBrackets', 'retirementLumpSum', 'withdrawalLumpSum'];
+const BRACKET_KEYS = [
+  'incomeTaxBrackets',
+  'retirementLumpSum',
+  'withdrawalLumpSum',
+  'transferDuty',
+];
 const TRIO = ['incomeTaxBrackets', 'rebates', 'thresholds'];
 
 /** `4.04` -> `'+4.0%'`, `-12` -> `'-12.0%'`, null (last year was 0) -> `'new'`. */

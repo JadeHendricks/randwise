@@ -10,7 +10,7 @@ import {
 import { TAX_YEAR_FIELD_KEYS } from '../../../src/app/core/data/tax-year.schema.ts';
 import { validateTaxYearFile } from '../../../src/app/core/data/tax-year.validator.ts';
 import { buildCandidate } from '../../tax-season/lib/build-candidate.mjs';
-import { extractAll } from '../../tax-season/lib/parse-sars.mjs';
+import { extractAll, sourceUrlsFor } from '../../tax-season/lib/parse-sars.mjs';
 import { parseSarbRates } from '../../tax-season/lib/rates-refresh.mjs';
 
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -74,15 +74,15 @@ export function createLiveData({
 
   async function build(today, years) {
     const notes = [];
-    const pages = {};
-    const entries = Object.entries(sources.sars);
+    // Most pages serve every year; the Budget guide has one address per year.
+    const urlsByYear = new Map(years.map((year) => [year, sourceUrlsFor(sources.sars, year)]));
+    const urls = [...new Set([...urlsByYear.values()].flatMap((all) => Object.values(all)))];
     const [sarb, ...settled] = await Promise.allSettled(
-      [sources.sarb.url, ...entries.map(([, url]) => url)].map((url) =>
-        Promise.resolve().then(() => fetchText(url)),
-      ),
+      [sources.sarb.url, ...urls].map((url) => Promise.resolve().then(() => fetchText(url))),
     );
+    const texts = new Map();
     settled.forEach((result, i) => {
-      if (result.status === 'fulfilled') pages[entries[i][0]] = result.value;
+      if (result.status === 'fulfilled') texts.set(urls[i], result.value);
       else log.warn(`live data: ${messageOf(result.reason)}`);
     });
 
@@ -97,23 +97,29 @@ export function createLiveData({
     const taxYears = {};
     const [current] = years;
     for (const year of years) {
-      const file = await buildYear(year, today, pages, notes, year !== current);
+      const sourceUrls = urlsByYear.get(year);
+      const pages = Object.fromEntries(
+        Object.entries(sourceUrls)
+          .filter(([, url]) => texts.has(url))
+          .map(([key, url]) => [key, texts.get(url)]),
+      );
+      const file = await buildYear(year, today, { pages, sourceUrls }, notes, year !== current);
       if (file) taxYears[year] = file;
     }
 
     return {
       payload: { taxYears, rates, checkedAt: now().toISOString(), source: 'live', notes },
-      fetched: rates !== null || Object.keys(pages).length > 0,
+      fetched: rates !== null || texts.size > 0,
     };
   }
 
-  async function buildYear(year, today, pages, notes, isNext) {
+  async function buildYear(year, today, { pages, sourceUrls }, notes, isNext) {
     const previous = (await readTaxYear(year)) ?? (await readTaxYear(year - 1));
     if (!previous) {
       notes.push({ year, key: 'taxYear', reason: 'no bundled file to compare with' });
       return null;
     }
-    const extraction = extractAll(pages, year, sources.sars);
+    const extraction = extractAll(pages, year, sourceUrls);
     const { file, decisions } = buildCandidate({
       year,
       today,

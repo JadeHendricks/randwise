@@ -52,6 +52,8 @@ function fullExtraction() {
     cgt: { annualExclusion: grow(50000), inclusionRate: 0.4 },
     dividendsWithholdingRate: 0.2,
     earliestRaRetirementAge: 55,
+    transferDuty: growBrackets(previous.transferDuty.value),
+    provisionalTaxExemption: grow(30000),
   };
   return Object.fromEntries(
     TAX_YEAR_FIELD_KEYS.map((key) => [
@@ -70,7 +72,7 @@ describe('UNITS', () => {
   it('has the trio first and every other field alone, in field order', () => {
     expect(UNITS[0]).toEqual(['incomeTaxBrackets', 'rebates', 'thresholds']);
     expect(UNITS.flat()).toEqual(TAX_YEAR_FIELD_KEYS);
-    expect(UNITS).toHaveLength(14);
+    expect(UNITS).toHaveLength(16);
   });
 });
 

@@ -89,9 +89,11 @@ independently reconfirmed. Read this before relying on an output.
   the s6B additional medical-expenses credit is not.
 - **UIF on cash salary only.** The employer retirement fringe benefit is left out of UIF; it only
   matters below the UIF earnings ceiling.
-- **Carried-forward / draft fields.** When SARS has not published a value for the new tax year, the
-  last official value is carried forward and the year is marked **draft**. This includes the **s11F
-  retirement deduction cap (R430 000)** and a few others — worth confirming yourself (below).
+- **Carried-forward / draft fields.** When a value for a new tax year cannot be confirmed, the last
+  official value is carried forward and the year is marked **draft**. The shipped 2025/26 and 2026/27
+  files have no carried-forward fields.
+- **Living annuity limits** (2.5% to 17.5%) come from a 2014 gov.za notice. A replacement notice at a
+  new address would not be noticed.
 - **Single lifetime lump sum.** The retirement lump-sum table is cumulative over a lifetime, so
   Retire at 55 assumes the one-third lump sum is your only retirement/withdrawal lump sum; earlier
   ones would raise the tax.
@@ -101,13 +103,11 @@ independently reconfirmed. Read this before relying on an output.
 
 **Not checked against the real world (important).** The engine values are unit-tested against
 hand-derived figures, but they have **not** been checked against an official SARS calculator or a
-real payslip, and the **RA deduction cap (R430 000)** and other carried-forward/draft fields have
-**not** been independently reconfirmed. Before you rely on any output, sanity-check it yourself:
+real payslip. The 2026/27 tax values were compared with the SARS pages and the Budget tax guide on
+1 January 2027. Before you rely on any output, sanity-check it yourself:
 
 - [ ] Compare the **Pay** page's net pay and PAYE against a real payslip or the official SARS PAYE
       calculator for the same gross, age and medical members.
-- [ ] Confirm the **RA deduction cap** for the active tax year against the latest SARS / Budget
-      figures (the header badge panel shows the value in use and whether it is carried forward).
 - [ ] Open the header **badge panel** and check the **carried-forward fields** list — anything there
       is last year's value, not confirmed for this year.
 
@@ -190,7 +190,12 @@ For manual testing of the check script, set `TAX_SEASON_TODAY=YYYY-MM-DD` in the
 
 The scout never guesses and never overwrites a `verified` file. Invalid files are left out of the bundle and shown in an alert banner.
 
-**Known limit:** There is no HTML source today for the retirement deduction, the living-annuity drawdown limits, the earliest RA age and the CGT inclusion rate, so scout output stays `draft` until you confirm those by hand. Edit the file, set `carriedForward: false` and the real `source` on each, then set `status` to `verified`.
+**Sources beyond the SARS web pages.** The RA deduction, CGT figures and provisional tax exemption are
+read from the Budget tax guide PDF (the address follows the year: Budget 2026 covers 2026/27). The
+living annuity limits come from a gov.za PDF, transfer duty from its SARS page and the earliest RA age
+from the SARS lump sum page. The CGT inclusion rate is worked out as the maximum effective rate divided
+by the top income tax rate. If SARS renames the guide, those fields are carried forward and the year
+stays `draft`.
 
 ### When SARS moves a page
 

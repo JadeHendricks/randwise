@@ -7,6 +7,7 @@ import {
   fakeFetch,
   loadFixture,
 } from '../../tax-season/__tests__/helpers.mjs';
+import { sourceUrlsFor } from '../../tax-season/lib/parse-sars.mjs';
 import { PATHS } from '../../tax-season/lib/paths.mjs';
 import { createLiveData } from '../lib/live-data.mjs';
 
@@ -23,7 +24,9 @@ const FIXTURES = {
   tfsa: 'sars-tfsa.html',
   retirementLumpSum: 'sars-lump-sum.html',
   interestAndDividends: 'sars-interest.html',
-  cgt: 'sars-cgt.html',
+  budgetGuide: 'budget-guide-2028.txt',
+  livingAnnuity: 'living-annuity-notice.txt',
+  transferDuty: 'sars-transfer-duty.html',
   dividendsTax: 'sars-dividends.html',
   twoPot: 'sars-two-pot.html',
   annuitisation: 'sars-annuitisation.html',
@@ -31,8 +34,13 @@ const FIXTURES = {
 
 function responses(overrides = {}) {
   const all = { [sources.sarb.url]: overrides.sarb ?? sarbText };
-  for (const [key, url] of Object.entries(sources.sars)) {
-    all[url] = overrides[key] ?? loadFixture(FIXTURES[key]);
+  // 2027 has its own Budget guide; every other page serves both years.
+  for (const year of [2027, 2028]) {
+    for (const [key, url] of Object.entries(sourceUrlsFor(sources.sars, year))) {
+      const fixture =
+        key === 'budgetGuide' && year === 2027 ? 'budget-guide-2027-excerpt.txt' : FIXTURES[key];
+      all[url] = overrides[key] ?? loadFixture(fixture);
+    }
   }
   return all;
 }
@@ -72,8 +80,9 @@ describe('live data', () => {
     expect(file.verifiedOn).toBe('2026-12-01');
     expect(file.uif.carriedForward).toBe(false);
     expect(payload.rates.fetchedOn).toBe('2026-12-01');
-    // Only the fields with no HTML source (or not matching 2027) are reported.
-    expect(noteKeys(payload)).toContain('retirementDeduction');
+    expect(file.retirementDeduction.value.annualCap).toBe(430_000);
+    expect(file.cgt.value).toEqual({ annualExclusion: 50_000, inclusionRate: 0.4 });
+    expect(noteKeys(payload)).not.toContain('retirementDeduction');
     expect(noteKeys(payload)).not.toContain('medicalCredits');
   });
 
@@ -168,5 +177,6 @@ describe('live data', () => {
     const { live, fetchText } = setup();
     await Promise.all([live.get(), live.get()]);
     expect(fetchText.calls).toHaveLength(Object.keys(sources.sars).length + 1);
+    expect(new Set(fetchText.calls).size).toBe(fetchText.calls.length);
   });
 });

@@ -80,6 +80,11 @@ export function makeTaxYear(
     cgt: field({ annualExclusion: 10_000, inclusionRate: 0.5 }),
     dividendsWithholdingRate: field(0.1),
     earliestRaRetirementAge: field(50),
+    transferDuty: field([
+      { above: 0, upTo: 100_000, base: 0, rate: 0 },
+      { above: 100_000, upTo: null, base: 0, rate: 0.05 },
+    ]),
+    provisionalTaxExemption: field(10_000),
   };
   return { ...base, ...patch } as DeepMutable<TaxYearData>;
 }

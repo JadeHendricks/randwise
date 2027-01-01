@@ -1,0 +1,14 @@
+Test fixture: the Budget tax guide's wording with INVENTED 2028 figures, not SARS data.
+Tax rates from 1 March 2027 to 28 February 2028:
+1 – 255 000 18% of taxable income
+1 953 901 and above 693 051 + 45% of taxable income above 1 953 900
+Provisional Tax
+remuneration from an unregistered employer, will be R31 000 or less for the tax year.
+Retirement Fund Contributions
+The deduction is limited to 27.5% of the greater of the amount of remuneration. The deduction is
+further limited to the lower of R450 000 or 27.5% of taxable income, before the inclusion of a
+taxable capital gain.
+TAXATION OF CAPITAL GAINS
+Maximum Effective Rate of Tax
+Individuals and special trusts 18%
+Annual exclusion of R52 000 capital gain, or capital loss, granted to individuals.

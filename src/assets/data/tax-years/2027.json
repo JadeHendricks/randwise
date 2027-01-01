@@ -1,8 +1,8 @@
 {
   "taxYear": 2027,
   "period": { "start": "2026-03-01", "end": "2027-02-28" },
-  "status": "draft",
-  "verifiedOn": "2026-10-22",
+  "status": "verified",
+  "verifiedOn": "2027-01-01",
   "sources": [
     "https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/",
     "https://www.sars.gov.za/tax-rates/medical-tax-credit-rates/",
@@ -15,7 +15,8 @@
     "https://www.gov.za/sites/default/files/gcis_document/201409/32005290.pdf",
     "https://www.sars.gov.za/tax-rates/income-tax/interest-and-dividends/",
     "https://www.sars.gov.za/tax-rates/income-tax/capital-gains-tax-cgt/",
-    "https://www.sars.gov.za/types-of-tax/capital-gains-tax/proceeds/calculation-of-taxable-capital-gains-and-assessed-capital-losses/inclusion-rate/"
+    "https://www.sars.gov.za/types-of-tax/capital-gains-tax/proceeds/calculation-of-taxable-capital-gains-and-assessed-capital-losses/inclusion-rate/",
+    "https://www.sars.gov.za/tax-rates/transfer-duty/"
   ],
   "incomeTaxBrackets": {
     "value": [
@@ -47,7 +48,7 @@
   },
   "uif": {
     "value": { "employeeRate": 0.01, "monthlyEarningsCeiling": 17712 },
-    "carriedForward": true,
+    "carriedForward": false,
     "source": "https://www.sars.gov.za/types-of-tax/unemployment-insurance-fund/"
   },
   "retirementDeduction": {
@@ -81,13 +82,8 @@
     "source": "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/"
   },
   "twoPot": {
-    "value": {
-      "savingsShare": 0.3333333333333333,
-      "retirementShare": 0.6666666666666666,
-      "minimumWithdrawal": 2000,
-      "withdrawalsPerTaxYear": 1
-    },
-    "carriedForward": true,
+    "value": { "savingsShare": 0.3333333333333333, "retirementShare": 0.6666666666666666, "minimumWithdrawal": 2000, "withdrawalsPerTaxYear": 1 },
+    "carriedForward": false,
     "source": "https://www.sars.gov.za/latest-news/tax-directives-enhancements-and-tax-implications-of-the-two-pot-retirement-system/"
   },
   "annuitisationDeMinimis": {
@@ -97,7 +93,7 @@
   },
   "livingAnnuityDrawdown": {
     "value": { "minRate": 0.025, "maxRate": 0.175 },
-    "carriedForward": true,
+    "carriedForward": false,
     "source": "https://www.gov.za/sites/default/files/gcis_document/201409/32005290.pdf"
   },
   "interestExemption": {
@@ -117,7 +113,24 @@
   },
   "earliestRaRetirementAge": {
     "value": 55,
-    "carriedForward": true,
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/"
+  },
+  "transferDuty": {
+    "value": [
+      { "above": 0, "upTo": 1210000, "base": 0, "rate": 0 },
+      { "above": 1210000, "upTo": 1663800, "base": 0, "rate": 0.03 },
+      { "above": 1663800, "upTo": 2329300, "base": 13614, "rate": 0.06 },
+      { "above": 2329300, "upTo": 2994800, "base": 53544, "rate": 0.08 },
+      { "above": 2994800, "upTo": 13310000, "base": 106784, "rate": 0.11 },
+      { "above": 13310000, "upTo": null, "base": 1241456, "rate": 0.13 }
+    ],
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/tax-rates/transfer-duty/"
+  },
+  "provisionalTaxExemption": {
+    "value": 30000,
+    "carriedForward": false,
     "source": "https://www.sars.gov.za/wp-content/uploads/Docs/Budget/Budget2026/Budget-tax-guide-2026-online-version-for-printing.pdf"
   }
 }

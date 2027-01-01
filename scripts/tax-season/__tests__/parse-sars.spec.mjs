@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { NO_HTML_SOURCE, extractAll } from '../lib/parse-sars.mjs';
+import { checkBrackets } from '../lib/checks.mjs';
+import { extractAll } from '../lib/parse-sars.mjs';
 import { PATHS } from '../lib/paths.mjs';
 import { loadFixture, shippedPrevious } from './helpers.mjs';
 
@@ -26,7 +27,9 @@ const fixturePages = () => ({
   tfsa: loadFixture('sars-tfsa.html'),
   retirementLumpSum: loadFixture('sars-lump-sum.html'),
   interestAndDividends: loadFixture('sars-interest.html'),
-  cgt: loadFixture('sars-cgt.html'),
+  budgetGuide: loadFixture('budget-guide-2028.txt'),
+  livingAnnuity: loadFixture('living-annuity-notice.txt'),
+  transferDuty: loadFixture('sars-transfer-duty.html'),
   dividendsTax: loadFixture('sars-dividends.html'),
   twoPot: loadFixture('sars-two-pot.html'),
   annuitisation: loadFixture('sars-annuitisation.html'),
@@ -271,7 +274,7 @@ describe('ambiguity and missing input', () => {
   it('reports every field as "page not fetched" when no page is given, and does not throw', () => {
     const { extracted, notes } = extract({}, 2028);
     expect(extracted).toEqual({});
-    expect(notes.filter((note) => note.reason === 'page not fetched')).toHaveLength(12);
+    expect(notes.filter((note) => note.reason === 'page not fetched')).toHaveLength(18);
   });
 
   it('survives pages that are not the expected shape', () => {
@@ -282,23 +285,9 @@ describe('ambiguity and missing input', () => {
   });
 });
 
-describe('fields without an HTML source', () => {
-  it('never extracts them, even when their page is present', () => {
-    const { extracted, notes } = extract(fixturePages(), 2028);
-    for (const key of Object.keys(NO_HTML_SOURCE)) {
-      expect(extracted[key]).toBeUndefined();
-      expect(notes.find((note) => note.key === key).reason).toMatch(/^no HTML source/);
-    }
-    expect(Object.keys(NO_HTML_SOURCE).sort()).toEqual([
-      'cgt',
-      'earliestRaRetirementAge',
-      'livingAnnuityDrawdown',
-      'retirementDeduction',
-    ]);
-  });
-
-  it('extracts the other twelve fields from the fixtures', () => {
-    expect(Object.keys(extract(fixturePages(), 2028).extracted)).toHaveLength(12);
+describe('coverage', () => {
+  it('extracts all eighteen fields from the fixtures', () => {
+    expect(Object.keys(extract(fixturePages(), 2028).extracted)).toHaveLength(18);
   });
 });
 
@@ -330,5 +319,38 @@ describe('shapes seen on the live pages', () => {
       </table>`);
     const { extracted } = extract({ medicalCredits: html }, 2027);
     expect(extracted.medicalCredits.value).toEqual(previous.medicalCredits.value);
+  });
+});
+
+describe('values from the Budget guide, the gov.za notice and the transfer duty page', () => {
+  const guide = () => loadFixture('budget-guide-2027-excerpt.txt');
+
+  it('reads the saved 2027 guide text', () => {
+    const { extracted } = extract({ budgetGuide: guide() }, 2027);
+    expect(extracted.retirementDeduction.value).toEqual({ rate: 0.275, annualCap: 430000 });
+    expect(extracted.cgt.value).toEqual({ annualExclusion: 50000, inclusionRate: 0.4 });
+    expect(extracted.provisionalTaxExemption.value).toBe(30000);
+  });
+
+  it('refuses a guide for another year', () => {
+    const { extracted } = extract({ budgetGuide: guide() }, 2028);
+    expect(extracted.retirementDeduction).toBeUndefined();
+    expect(extracted.cgt).toBeUndefined();
+    expect(extracted.provisionalTaxExemption).toBeUndefined();
+  });
+
+  it('reads the limits for contracts from 2007 in the living annuity notice', () => {
+    const pages = { livingAnnuity: loadFixture('living-annuity-notice.txt') };
+    expect(extract(pages, 2027).extracted.livingAnnuityDrawdown.value).toEqual({
+      minRate: 0.025,
+      maxRate: 0.175,
+    });
+  });
+
+  it('reads the transfer duty table for a year marked "No changes"', () => {
+    const pages = { transferDuty: loadFixture('sars-transfer-duty.html') };
+    const rows = extract(pages, 2027).extracted.transferDuty.value;
+    expect(rows).toEqual(previous.transferDuty.value);
+    expect(checkBrackets('transferDuty', rows)).toEqual([]);
   });
 });

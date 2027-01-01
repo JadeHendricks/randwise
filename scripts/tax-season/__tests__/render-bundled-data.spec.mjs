@@ -6,9 +6,9 @@ import { PATHS } from '../lib/paths.mjs';
 import { MEMORY_PATHS, createMemoryFs } from './helpers.mjs';
 
 describe('renderBundledData', () => {
-  it('reproduces the committed bundled-data.ts exactly for the shipped year', () => {
+  it('reproduces the committed bundled-data.ts exactly for the shipped years', () => {
     const committed = readFileSync(PATHS.bundledData, 'utf8').replace(/\r\n/g, '\n');
-    expect(renderBundledData([2027])).toBe(committed);
+    expect(renderBundledData([2026, 2027])).toBe(committed);
   });
 
   it('renders one entry per line for two years', () => {

@@ -9,7 +9,7 @@ import { provideTestData } from '../../testing/tax-data-fixtures';
 import { normaliseSpaces } from '../../testing/text';
 import { JourneyPage } from './journey-page';
 
-// Pinned so the bundled 2027 file (status draft, checked 22 Oct 2026) is the year in use. The
+// Pinned so the bundled 2027 file (status verified, checked 1 Jan 2027) is the year in use. The
 // fixture UIF ceiling is fake, so money assertions use the bundled data, not provideTestData.
 const TODAY_PINNED = new Date(2026, 9, 22);
 
@@ -291,7 +291,7 @@ describe('JourneyPage', () => {
     const { root } = await render();
     const note = text(root.querySelector('.journey__results > .journey__note'));
     expect(note).toContain('Based on tax year');
-    expect(note).toContain('draft');
+    expect(note).toContain('verified');
     expect(note).toContain('R 46 000,00 a year, R 500 000,00 for life');
     expect(note).toContain('not raised for inflation');
     expect(note).toContain('kept for this tab only');

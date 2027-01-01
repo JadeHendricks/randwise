@@ -9,7 +9,7 @@ import { provideTestData } from '../../testing/tax-data-fixtures';
 import { normaliseSpaces } from '../../testing/text';
 import { PayPage } from './pay-page';
 
-// Pinned so the bundled 2027 file (status draft, checked 22 Oct 2026) is the year in use.
+// Pinned so the bundled 2027 file (status verified, checked 1 Jan 2027) is the year in use.
 const TODAY_PINNED = new Date(2026, 9, 22);
 
 describe('PayPage', () => {
@@ -125,7 +125,7 @@ describe('PayPage', () => {
   it('shows the tax year, data status and method note, without a second data banner', async () => {
     const { root } = await render();
     const note = text(root.querySelector('.pay__note'));
-    expect(note).toContain('Based on tax year 2026/27, draft data checked 22 Oct 2026.');
+    expect(note).toContain('Based on tax year 2026/27, verified data checked 01 Jan 2027.');
     expect(note).toContain('PAYE uses the annual-equivalent method');
     expect(root.querySelector('rw-data-banner')).toBeNull();
   });

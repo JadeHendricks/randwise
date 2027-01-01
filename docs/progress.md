@@ -21,6 +21,14 @@
 - The header badge shows where the figures came from, and its panel lists bundled fields.
 - At 375 px the badge wraps to four lines. Task 5 restyles it.
 
+## Task 4: fill the data gaps (done)
+
+- The scout and the helper read the Budget tax guide and the living annuity notice (PDF), and the
+  SARS transfer duty page. Every field of 2026/27 is now read from an official source.
+- New fields: `transferDuty` and `provisionalTaxExemption`. Added `2026.json` (2025/26).
+- Confirmed the R430 000 RA cap, R46 000 TFSA limit and R50 000 CGT exclusion. `2027.json` is
+  `verified`.
+
 ## Next
 
-Task 4: fill the data gaps (Budget tax guide PDF, transfer duty, 2026 file).
+Task 5: design system refresh (calm finance look).
