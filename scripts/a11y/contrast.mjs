@@ -201,8 +201,8 @@ export function measureTheme(theme) {
     cardDark,
     TEXT,
   );
-  pair('focus ring', '--rw-color-focus', '--rw-color-hero', NON_TEXT);
-  pair('focus ring', '--rw-color-focus', '--rw-color-hero-end', NON_TEXT);
+  pair('focus ring', '--rw-color-focus-on-hero', '--rw-color-hero', NON_TEXT);
+  pair('focus ring', '--rw-color-focus-on-hero', '--rw-color-hero-end', NON_TEXT);
   for (const tone of STATUSES) {
     const surface = `--rw-color-${tone}-surface`;
     pair(`${tone} text`, `--rw-color-${tone}-text`, surface, TEXT);
