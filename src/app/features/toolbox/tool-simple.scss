@@ -31,3 +31,10 @@
     text-align: end;
   }
 }
+
+// A link on its own line needs the 24px minimum target (WCAG 2.5.8).
+.tool-simple__link {
+  display: inline-block;
+  padding-block: var(--rw-space-1);
+  color: var(--rw-color-accent);
+}
