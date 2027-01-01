@@ -1,7 +1,8 @@
-import { Provider } from '@angular/core';
+import { Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { formatShortDate } from '../../../core/data/format-date';
+import { DataOrigin, LiveDataService } from '../../../core/data/live-data.service';
 import { normaliseSpaces } from '../../../testing/text';
 import { makeRates, makeTaxYear, provideTestData } from '../../../testing/tax-data-fixtures';
 import { DataBanner } from '../data-banner/data-banner';
@@ -23,7 +24,10 @@ describe('DataBadge', () => {
       toggle: root.querySelector('button') as HTMLButtonElement,
       panel: root.querySelector('.rw-data-badge__panel') as HTMLElement,
       chip: root.querySelector('rw-chip') as HTMLElement,
-      parts: () => Array.from(root.querySelectorAll('.rw-data-badge__part')).map((p) => normaliseSpaces(p.textContent)),
+      parts: () =>
+        Array.from(root.querySelectorAll('.rw-data-badge__part')).map((p) =>
+          normaliseSpaces(p.textContent),
+        ),
       text: () =>
         Array.from(root.querySelectorAll('.rw-data-badge__summary > span'))
           .map((p) => normaliseSpaces(p.textContent))
@@ -113,7 +117,9 @@ describe('DataBadge', () => {
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     }
-    expect(links[0].textContent).toBe('sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals');
+    expect(links[0].textContent).toBe(
+      'sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals',
+    );
     expect(text).toContain(`CPI inflation: 4.5% (as of ${formatShortDate('2026-09-30')})`);
     expect(text).toContain(`Repo rate: 7% (as of ${RATES_ON})`);
   });
@@ -133,13 +139,18 @@ describe('DataBadge', () => {
     const draft = await setup(
       provideTestData({ today: '2026-10-22', taxYears: [{ fileName: '2027.json', data }] }),
     );
-    const items = Array.from(draft.panel.querySelectorAll('li')).map((li) => li.textContent?.trim());
+    const items = Array.from(draft.panel.querySelectorAll('li')).map((li) =>
+      li.textContent?.trim(),
+    );
     expect(items).toContain('UIF contributions');
   });
 
   it('lists the default assumptions as read-only text labelled Assumption', async () => {
     const { fixture, toggle, panel } = await setup(
-      provideTestData({ today: '2026-10-22', rates: { fileName: 'rates.json', data: makeRates() } }),
+      provideTestData({
+        today: '2026-10-22',
+        rates: { fileName: 'rates.json', data: makeRates() },
+      }),
     );
     toggle.click();
     await fixture.whenStable();
@@ -221,5 +232,37 @@ describe('DataBadge', () => {
     expect(name.startsWith(`${parts().join(', ')}. `)).toBe(true);
     expect(name).toContain('Status: Verified');
     expect(name).toMatch(/Show data sources$/);
+  });
+});
+
+describe('DataBadge with a live check', () => {
+  async function render(origin: DataOrigin | null, fallbacks: string[] = []) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideTestData({ today: '2026-10-22' }),
+        {
+          provide: LiveDataService,
+          useValue: { origin: signal(origin), fallbackFields: signal(fallbacks) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(DataBadge);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('says where the figures came from and what still uses bundled values', async () => {
+    const root = await render({ kind: 'offline', checkedAt: null }, ['UIF']);
+    expect(root.querySelector('.rw-data-badge__summary')?.textContent).toContain(
+      'Bundled (helper offline)',
+    );
+    expect(root.querySelector('.rw-data-badge__live')?.textContent).toContain('did not answer');
+    expect(root.querySelector('.rw-data-badge__fallbacks')?.textContent).toContain('UIF');
+  });
+
+  it('adds nothing before the helper has answered', async () => {
+    const root = await render(null);
+    expect(root.querySelector('.rw-data-badge__live')).toBeNull();
+    expect(root.querySelectorAll('.rw-data-badge__part')).toHaveLength(3);
   });
 });
