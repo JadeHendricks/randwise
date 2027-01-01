@@ -1,3 +1,6 @@
+@if (person.isSetUp()) {
+<rw-advisor-home />
+} @else {
 <rw-card class="dashboard__setup">
   <div class="dashboard__setup-text">
     <h2 class="dashboard__setup-title">
@@ -102,9 +105,9 @@
         }
       </rw-bento-tile>
     } @else if (item.path === 'plan') {
-      <rw-bento-tile class="dashboard__plan" [item]="item" [action]="planAction()">
-        <p class="dashboard__plan-label">Plan Builder</p>
-        <p class="dashboard__plan-text">{{ planText() }}</p>
+      <rw-bento-tile class="dashboard__plan" [item]="item" [action]="planAction">
+        <p class="dashboard__plan-label">Action plan</p>
+        <p class="dashboard__plan-text">{{ planText }}</p>
       </rw-bento-tile>
     } @else {
       <rw-bento-tile [item]="item" />
@@ -119,3 +122,4 @@
     </p>
   </rw-card>
 </section>
+}

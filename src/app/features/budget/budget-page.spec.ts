@@ -13,13 +13,6 @@ import { BudgetPage } from './budget-page';
 // fixture UIF ceiling is fake, so money assertions use the bundled data, not provideTestData.
 const TODAY_PINNED = new Date(2026, 9, 22);
 
-const SALARY = {
-  grossMonthly: 50_000,
-  age: 40,
-  medicalMembers: 0,
-  employeeRetirementMonthly: 0,
-  employerRetirementMonthly: 0,
-};
 
 describe('BudgetPage', () => {
   let fake: FakeMatchMedia;
@@ -297,20 +290,6 @@ describe('BudgetPage', () => {
     expect(text(root.querySelector('rw-chip'))).toBe('Example');
   });
 
-  it('shows the "From" chip for a handoff and Undo puts the earlier income back', async () => {
-    const { fixture, root } = await render();
-    TestBed.inject(PlanContextStore).send('budget', 'salary', SALARY);
-    await fixture.whenStable();
-    expect(text(root.querySelector('rw-handoff-chip rw-chip'))).toBe('From Salary');
-    expect(inputByLabel(root, 'Gross pay per month').value).toBe('50000');
-    // 600 000: 125 599 + 0.36 x 69 800 = 150 727 - 17 820 = 132 907 -> 11 075.58; 50 000 - 11 075.58 - 177.12.
-    expect(hero(root)).toBe('R 38 747,30');
-    button(root, 'Undo').click();
-    await fixture.whenStable();
-    expect(root.querySelector('rw-handoff-chip')).toBeNull();
-    expect(hero(root)).toBe('R 25 141,88');
-  });
-
   it('shows a salary failure as an alert and hides the budget', async () => {
     const { fixture, root } = await render();
     TestBed.inject(PlanContextStore).updateBudgetIncome({ basis: 'net', amount: 5e9 });
@@ -320,14 +299,6 @@ describe('BudgetPage', () => {
     );
     expect(root.querySelector('.budget__hero')).toBeNull();
     expect(rows(root)).toBe(0);
-  });
-
-  it('offers to send the figures on, but not back to the Budget', async () => {
-    const { root } = await render();
-    const targets = Array.from(root.querySelectorAll('.rw-send-to__target')).map((el) => text(el));
-    expect(targets[0]).toBe('Retirement annuity');
-    expect(targets).not.toContain('Budget');
-    expect(targets.some((label) => label.startsWith('Journey'))).toBe(true);
   });
 
   it('says what the budget is based on, with the tax year', async () => {

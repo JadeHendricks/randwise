@@ -23,7 +23,6 @@ import {
   roundRand,
 } from '../../core/engine';
 import { ReportModel } from '../../core/pdf/report-model';
-import { HANDOFF_SOURCE_LABELS, SendTargetId } from '../../core/plan/handoff';
 import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { AmountBasis, SalaryInputs } from '../../core/salary/salary-inputs';
 import { AmountField } from '../../shared/atoms/amount-field/amount-field';
@@ -39,12 +38,10 @@ import { RingGauge } from '../../shared/atoms/ring-gauge/ring-gauge';
 import { formatPercent, formatRand } from '../../shared/format/format-rand';
 import { CategoryRow } from '../../shared/molecules/category-row/category-row';
 import { DownloadPdf } from '../../shared/molecules/download-pdf/download-pdf';
-import { HandoffChip } from '../../shared/molecules/handoff-chip/handoff-chip';
 import {
   SegmentedControl,
   SegmentedOption,
 } from '../../shared/molecules/segmented-control/segmented-control';
-import { SendTo } from '../../shared/molecules/send-to/send-to';
 import { buildBudgetReport } from './budget-report';
 
 // Field limits. Money steps are 1 so a typed amount is never snapped to a coarser step.
@@ -134,13 +131,11 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
     Chip,
     DotMatrix,
     DownloadPdf,
-    HandoffChip,
     Icon,
     LiveRegion,
     Money,
     RingGauge,
     SegmentedControl,
-    SendTo,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './budget-page.html',
@@ -172,11 +167,6 @@ export class BudgetPage {
   protected readonly inputs = this.context.budgetIncome;
   protected readonly settings = this.context.budgetSettings;
   protected readonly presetId = this.context.budgetPresetId;
-
-  protected readonly fromLabel = computed(() => {
-    const from = this.context.budgetFrom();
-    return from ? HANDOFF_SOURCE_LABELS[from] : null;
-  });
 
   protected readonly amountMax = computed(() => AMOUNT_MAX[this.inputs().period]);
   protected readonly amountLabel = computed(() => {
@@ -330,10 +320,6 @@ export class BudgetPage {
 
   protected rand(amount: number): string {
     return formatRand(amount);
-  }
-
-  protected sendTo(target: SendTargetId): void {
-    this.context.sendFromBudget(target);
   }
 
   /**

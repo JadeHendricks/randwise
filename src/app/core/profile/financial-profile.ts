@@ -3,7 +3,7 @@
  * rule, so sanitising typed and saved values is one loop. Pure TypeScript.
  */
 import type { PayPeriod } from '../engine';
-import type { PlanGoal, PlanRisk } from '../plan/plan-answers';
+import type { PlanGoal, PlanRisk } from './risk';
 import type { AmountBasis, SalaryInputs } from '../salary/salary-inputs';
 import { isRecord } from '../session/restore';
 

@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 
 import { appConfig } from '../../app.config';
 import { provideTestData } from '../../testing/tax-data-fixtures';
-import { PlanBuilderStore } from '../plan/plan-builder.store';
 import { PlanContextStore } from '../plan/plan-context.store';
 import { SalaryInputsStore } from '../salary/salary-inputs.store';
 import { DEFAULT_SALARY_INPUTS } from '../salary/salary-inputs';
@@ -28,7 +27,6 @@ describe('session persistence', () => {
       session: TestBed.inject(SessionState),
       salary: TestBed.inject(SalaryInputsStore),
       plan: TestBed.inject(PlanContextStore),
-      builder: TestBed.inject(PlanBuilderStore),
       toolbox: TestBed.inject(ToolboxStore),
     };
   }
@@ -53,8 +51,6 @@ describe('session persistence', () => {
     first.plan.updateJourney({ tfsaTopUpMonthly: 2_500 });
     first.plan.updateBudgetSettings({ emergencySaved: 12_000 });
     first.plan.setBudgetAmount('housing', 9_000);
-    first.builder.update({ goal: 'build-tfsa', tfsaTarget: 250_000 });
-    first.builder.next();
     first.toolbox.updateEmergencyFund({ currentSavings: 7_000 });
     first.toolbox.updateHomeLoan({ deposit: 100_000 });
     first.toolbox.updateTwoPot({ withdrawal: 15_000 });
@@ -72,9 +68,6 @@ describe('session persistence', () => {
     expect(next.plan.budgetSettings().emergencySaved).toBe(12_000);
     const estimate = next.plan.budgetEstimate();
     expect(estimate?.ok && estimate.categories.find((c) => c.id === 'housing')?.amount).toBe(9_000);
-    expect(next.builder.answers().goal).toBe('build-tfsa');
-    expect(next.builder.answers().tfsaTarget).toBe(250_000);
-    expect(next.builder.position()).toBe(1);
     expect(next.toolbox.emergencyFundInputs().currentSavings).toBe(7_000);
     expect(next.toolbox.homeLoanInputs().deposit).toBe(100_000);
     expect(next.toolbox.homeLoanInputs().grossMonthly).toBe(45_000);
@@ -126,7 +119,6 @@ describe('session persistence', () => {
           ra: { plan: { contributionMonthly: -1 }, planEdited: true, profile: 'x', from: 'evil' },
           budget: { categories: [{ id: 'x' }], presetId: 'nope', edited: true },
           journey: null,
-          planBuilder: { answers: { goal: 'nope' }, position: 99 },
           toolbox: { homeLoan: { deposit: 'x', termYears: 10 }, twoPot: 7 },
         },
       }),
@@ -138,8 +130,6 @@ describe('session persistence', () => {
     expect(app.plan.raFrom()).toBeNull();
     expect(app.plan.budgetPresetId()).toBe('50-30-20');
     expect(app.plan.budgetEstimate()?.ok).toBe(true);
-    expect(app.builder.answers().goal).toBeNull();
-    expect(app.builder.position()).toBeLessThanOrEqual(app.builder.questions().length);
     expect(app.toolbox.homeLoanInputs().deposit).toBe(0);
     expect(app.toolbox.homeLoanInputs().termYears).toBe(10);
   });

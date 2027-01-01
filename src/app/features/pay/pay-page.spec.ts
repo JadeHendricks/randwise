@@ -229,22 +229,6 @@ describe('PayPage', () => {
     expect(root.querySelector('.pay__note')).toBeNull();
   });
 
-  it('offers Send to with all four targets live and no Coming soon', async () => {
-    const { root } = await render();
-    const sendTo = root.querySelector('.pay__hero ~ .pay__card rw-send-to');
-    expect(sendTo).not.toBeNull();
-    expect(text(sendTo?.querySelector('h2'))).toBe('Use these figures');
-    expect(sendTo?.querySelectorAll('.rw-send-to__soon').length).toBe(0);
-    expect(sendTo?.querySelectorAll('[aria-disabled=true]').length).toBe(0);
-    const targets = Array.from(sendTo?.querySelectorAll('.rw-send-to__target') ?? []);
-    expect(targets.map((target) => text(target))).toEqual([
-      'Retirement annuity',
-      'Retirement',
-      'Budget',
-      'Journey',
-    ]);
-  });
-
   it('hides Send to in the alert and unavailable states', async () => {
     const { fixture, root } = await render();
     TestBed.inject(SalaryInputsStore).update({ basis: 'net', amount: 5e9 });

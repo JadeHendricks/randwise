@@ -5,7 +5,6 @@ import { taxYearLabel } from '../../core/data/tax-calendar';
 import { TaxYearStatus } from '../../core/data/tax-year.schema';
 import { TaxYearService } from '../../core/data/tax-year.service';
 import { PayPeriod, PayslipAmounts, roundRand } from '../../core/engine';
-import type { SendTargetId } from '../../core/plan/handoff';
 import { ReportModel } from '../../core/pdf/report-model';
 import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { BreakdownKey } from '../../core/salary/estimate-salary';
@@ -28,7 +27,6 @@ import {
   SegmentedOption,
 } from '../../shared/molecules/segmented-control/segmented-control';
 import { DownloadPdf } from '../../shared/molecules/download-pdf/download-pdf';
-import { SendTo } from '../../shared/molecules/send-to/send-to';
 import { StatCard } from '../../shared/molecules/stat-card/stat-card';
 import { buildPayReport } from './pay-report';
 
@@ -88,7 +86,6 @@ import { TaxYearSummary } from '../../shared/organisms/tax-year-summary/tax-year
     Money,
     RingGauge,
     SegmentedControl,
-    SendTo,
     StatCard,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -228,11 +225,6 @@ export class PayPage {
 
   protected rand(amount: number): string {
     return formatRand(amount);
-  }
-
-  // The send-to row emits before it navigates, so the figures are in the store when the page opens.
-  protected sendTo(target: SendTargetId): void {
-    this.context.sendFromSalary(target);
   }
 
   protected set(field: NumberField, value: number): void {

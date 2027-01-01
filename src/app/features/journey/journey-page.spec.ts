@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { TODAY } from '../../core/data/data-source';
-import { PlanContextStore } from '../../core/plan/plan-context.store';
 import { LIVE_REGION_SETTLE_MS } from '../../shared/atoms/live-region/live-region';
 import { FakeMatchMedia, installFakeMatchMedia } from '../../testing/fake-match-media';
 import { provideTestData } from '../../testing/tax-data-fixtures';
@@ -13,13 +12,6 @@ import { JourneyPage } from './journey-page';
 // fixture UIF ceiling is fake, so money assertions use the bundled data, not provideTestData.
 const TODAY_PINNED = new Date(2026, 9, 22);
 
-const SALARY = {
-  grossMonthly: 50_000,
-  age: 40,
-  medicalMembers: 0,
-  employeeRetirementMonthly: 0,
-  employerRetirementMonthly: 0,
-};
 
 describe('JourneyPage', () => {
   let fake: FakeMatchMedia;
@@ -227,51 +219,6 @@ describe('JourneyPage', () => {
     expect(chart).not.toBeNull();
     expect(chart?.textContent).toContain("RA balance (today's money)");
     expect(chart?.textContent).toContain("TFSA balance (today's money)");
-  });
-
-  it('offers to send the figures on, but not back to the Journey', async () => {
-    const { root } = await render();
-    const targets = Array.from(root.querySelectorAll('.rw-send-to__target')).map((el) => text(el));
-    expect(targets.some((label) => label.startsWith('Retirement annuity'))).toBe(true);
-    expect(targets.some((label) => label.startsWith('Retirement'))).toBe(true);
-    expect(targets.some((label) => label.startsWith('Budget'))).toBe(true);
-    expect(targets.some((label) => label.startsWith('Journey'))).toBe(false);
-  });
-
-  it('shows the "From" chip for a Budget send with its note, and Undo puts the earlier figures back', async () => {
-    const { fixture, root } = await render();
-    TestBed.inject(PlanContextStore).send('journey', 'budget', {
-      ...SALARY,
-      tfsaTopUpMonthly: 2_000,
-      budgetNetMonthly: 38_747.3,
-      budgetEmergencyMonthly: 1_500,
-    });
-    await fixture.whenStable();
-    expect(text(root.querySelector('rw-handoff-chip rw-chip'))).toBe('From Budget');
-    expect(inputByLabel(root, 'Monthly TFSA top-up').value).toBe('2000');
-    expect(inputByLabel(root, 'Gross pay per month').value).toBe('50000');
-    expect(text(root.querySelector('.journey__results > .journey__text'))).toBe(
-      'Your budget has R 38 747,30 a month to spend. R 1 500,00 a month goes to your emergency fund. The journey does not use these figures.',
-    );
-    const buttons = Array.from(root.querySelectorAll('button'));
-    buttons.find((b) => text(b) === 'Undo')?.click();
-    await fixture.whenStable();
-    expect(root.querySelector('rw-handoff-chip')).toBeNull();
-    expect(inputByLabel(root, 'Monthly TFSA top-up').value).toBe('1000');
-    expect(inputByLabel(root, 'Gross pay per month').value).toBe('30000');
-    expect(root.querySelector('.journey__results > .journey__text')).toBeNull();
-  });
-
-  it('shows no Budget note when the Budget had no good estimate', async () => {
-    const { fixture, root } = await render();
-    TestBed.inject(PlanContextStore).send('journey', 'budget', {
-      ...SALARY,
-      tfsaTopUpMonthly: 2_000,
-      budgetNetMonthly: null,
-    });
-    await fixture.whenStable();
-    expect(text(root.querySelector('rw-handoff-chip rw-chip'))).toBe('From Budget');
-    expect(root.querySelector('.journey__results > .journey__text')).toBeNull();
   });
 
   it('resets to the example', async () => {

@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from '../../../app.routes';
 import { TODAY } from '../../../core/data/data-source';
 import { SEND_TARGETS } from '../../../core/plan/handoff';
-import { PlanContextStore } from '../../../core/plan/plan-context.store';
 import { LIVE_REGION_SETTLE_MS } from '../../../shared/atoms/live-region/live-region';
 import { FakeMatchMedia, installFakeMatchMedia } from '../../../testing/fake-match-media';
 import { normaliseSpaces } from '../../../testing/text';
@@ -196,27 +195,6 @@ describe('EmergencyFundPage', () => {
     expect(text(root.querySelector('[aria-live=polite]'))).toBe(
       'Emergency fund target R 30 000,00. 27 months to reach your goal.',
     );
-  });
-
-  it('sends to the Budget: lands on /budget with the From Emergency fund chip, and Undo works', async () => {
-    const { harness } = await render();
-    await typeEf3(harness);
-    const targets = Array.from(
-      (harness.routeNativeElement as HTMLElement).querySelectorAll('rw-send-to button'),
-    ).map((el) => text(el));
-    expect(targets.length).toBe(1);
-    expect(targets[0]).toMatch(/^Budget/);
-
-    await click(harness, 'Budget');
-    const root = harness.routeNativeElement as HTMLElement;
-    expect(TestBed.inject(Router).url).toBe('/budget');
-    expect(TestBed.inject(PlanContextStore).budgetFrom()).toBe('emergency-fund');
-    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Emergency fund');
-
-    root.querySelector<HTMLButtonElement>('.rw-handoff-chip__undo')?.click();
-    await harness.fixture.whenStable();
-    expect(root.querySelector('rw-handoff-chip')).toBeNull();
-    expect(TestBed.inject(PlanContextStore).budgetFrom()).toBeFalsy();
   });
 
   it('points only at working targets: every link is a route and the send target has a route', async () => {

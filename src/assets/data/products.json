@@ -1,0 +1,64 @@
+{
+  "checkedOn": "2027-01-01",
+  "rules": {
+    "highDebtAbovePrimePercent": 3,
+    "starterEmergencyFund": 10000,
+    "lifeCoverIncomeMultiple": 10
+  },
+  "products": [
+    {
+      "id": "easyequities-satrix-world-tfsa",
+      "category": "tfsa",
+      "provider": "EasyEquities",
+      "name": "Tax-free account holding the Satrix MSCI World ETF",
+      "annualFeePercent": 0.34,
+      "feeNote": "Fund TER 0.34% (fact sheet December 2025). EasyEquities charges no platform fee and 0.25% on each buy or sell.",
+      "source": "https://www.easyequities.co.za/pricing"
+    },
+    {
+      "id": "10x-ra",
+      "category": "ra",
+      "provider": "10X Investments",
+      "name": "10X Retirement Annuity",
+      "annualFeePercent": 1.04,
+      "feeNote": "1.04% a year including VAT on the first R1 million, plus 0.12% to 0.18% trading costs.",
+      "source": "https://www.10x.co.za/product/retirement-annuity"
+    },
+    {
+      "id": "sygnia-skeleton-70",
+      "category": "ra",
+      "provider": "Sygnia",
+      "name": "Sygnia Skeleton Balanced 70 Fund (Regulation 28)",
+      "annualFeePercent": 0.4,
+      "feeNote": "Management fee 0.35% excluding VAT. Other fund costs and any platform or advice fee are extra.",
+      "source": "https://www.sygnia.co.za/fund/sygnia-skeleton-balanced-70-fund/"
+    },
+    {
+      "id": "satrix-world-etf",
+      "category": "etf",
+      "provider": "Satrix",
+      "name": "Satrix MSCI World Feeder ETF (offshore shares, in rand)",
+      "annualFeePercent": 0.34,
+      "feeNote": "TER 0.34% (fact sheet December 2025). Your broker's dealing fees are extra.",
+      "source": "https://etfsa.co.za/wp-content/uploads/2026/01/Satrix-MSCI-World-Feeder-dec2025.pdf"
+    },
+    {
+      "id": "nedgroup-money-market",
+      "category": "money-market",
+      "provider": "Nedgroup Investments (Nedbank)",
+      "name": "Nedgroup Investments Money Market Fund",
+      "annualFeePercent": 0.26,
+      "feeNote": "Total investment charge 0.26% (fact sheet April 2026).",
+      "source": "https://personal.nedbank.co.za/content/dam/NGISingleSiteContent/south-africa/pdfs/factsheets/202604/Nedgroup%20Investments%20Money%20Market%20Fund%20C.pdf"
+    },
+    {
+      "id": "etfsa-ra",
+      "category": "ra",
+      "provider": "etfSA",
+      "name": "etfSA Retirement Annuity",
+      "annualFeePercent": null,
+      "feeNote": "Fee not verified. Check the provider's fee schedule.",
+      "source": "https://etfsa.co.za/product/retirement/"
+    }
+  ]
+}

@@ -16,9 +16,6 @@
         </button>
       }
     </div>
-    @if (fromLabel(); as source) {
-      <rw-handoff-chip [source]="source" (undo)="context.undoRetire()" />
-    }
     @if (context.retireIsExample()) {
       <p class="retire__intro">{{ intro() }}</p>
     }
@@ -398,9 +395,6 @@
           xLabel="Age"
           yLabel="Balance in today's money"
         />
-      </rw-card>
-      <rw-card class="retire__card" padding="lg">
-        <rw-send-to [exclude]="'retire'" (sendTo)="sendTo($event)" />
       </rw-card>
     }
 

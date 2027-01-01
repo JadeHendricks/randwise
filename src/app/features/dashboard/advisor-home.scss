@@ -1,0 +1,54 @@
+@use 'mixins';
+
+.advisor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rw-space-5);
+
+  @include mixins.below(tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__wide {
+    grid-column: 1 / -1;
+  }
+
+  &__title {
+    margin-block-end: var(--rw-space-3);
+    font-size: var(--rw-text-lg);
+  }
+
+  &__figure {
+    font-size: var(--rw-text-2xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--rw-weight-bold);
+    line-height: var(--rw-line-tight);
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--rw-space-2);
+    margin-block: var(--rw-space-3) 0;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--rw-space-4);
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--rw-weight-bold);
+    text-align: end;
+  }
+
+  &__more {
+    margin-block-start: var(--rw-space-4);
+  }
+
+  &__source {
+    margin-block-start: var(--rw-space-4);
+    font-size: var(--rw-text-sm);
+  }
+}

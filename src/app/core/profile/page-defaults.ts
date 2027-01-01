@@ -10,7 +10,7 @@ import {
   distributeToGroups,
 } from '../engine';
 import type { JourneyPlanFields } from '../journey/journey-inputs';
-import { riskReturnPercent, retirementReturnPercent } from '../plan/plan-answers';
+import { riskReturnPercent, retirementReturnPercent } from './risk';
 import type { RaPlanFields } from '../ra/ra-inputs';
 import type { RetirePlanFields } from '../retire/retire-inputs';
 import { FinancialProfile, raBalance } from './financial-profile';
