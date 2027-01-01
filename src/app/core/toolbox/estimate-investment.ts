@@ -2,6 +2,7 @@ import {
   type InvestmentComparison,
   type InvestmentTaxRules,
   compareTfsaDiscretionary,
+  netOfFee,
   roundRand,
 } from '../engine';
 import { type InvestmentInputs, growthPercent } from './toolbox-inputs';
@@ -45,7 +46,7 @@ export function estimateInvestment(
         lumpSum: inputs.lumpSum,
         yearlyContribution: inputs.yearlyContribution,
         years: inputs.years,
-        annualReturn: inputs.returnPercent / 100,
+        annualReturn: netOfFee(inputs.returnPercent / 100, (inputs.annualFeePercent ?? 0) / 100),
         split: {
           interest: inputs.interestPercent / 100,
           dividends: inputs.dividendPercent / 100,

@@ -1,4 +1,5 @@
-import { MONTHS_PER_YEAR, assertAmount, roundRand } from './money';
+import { assertAmount, roundRand } from './money';
+import { monthlyRate as toMonthly } from './rates';
 
 /**
  * Emergency fund: how long it takes to save a target of N months of expenses.
@@ -90,7 +91,7 @@ export function emergencyFund(input: EmergencyFundInput): EmergencyFundResult {
   // uses, so float dust never costs an extra month.
   const metBy = (balance: number): boolean => hasTarget && roundRand(target - balance) <= 0;
   const reached = metBy(currentSavings);
-  const monthlyRate = annualRate / MONTHS_PER_YEAR;
+  const monthlyRate = toMonthly(annualRate, 'nominal');
 
   const series: EmergencyFundPoint[] = [
     { month: 0, balance: currentSavings, contributions: 0, interest: 0 },

@@ -1,5 +1,5 @@
 import { type Assumptions, GROWTH_PREMIUM_PP } from '../data/assumptions';
-import { amountOr, percentOr, wholeOr } from '../ra/ra-inputs';
+import { amountOr, optionalFee, percentOr, wholeOr } from '../ra/ra-inputs';
 import { SALARY_LIMITS } from '../salary/salary-inputs';
 
 /**
@@ -70,6 +70,8 @@ export interface InvestmentInputs {
   readonly age: number;
   /** TFSA contributions already made (growth excluded). */
   readonly tfsaLifetimeUsed: number;
+  /** Yearly fees (fund, platform and advice), as a percent; absent means none. */
+  readonly annualFeePercent?: number;
 }
 
 /** The fields that follow the Pay page until the user edits them. */
@@ -277,6 +279,7 @@ export function sanitiseInvestment(
     percentOr(patch.dividendPercent, current.dividendPercent, INVESTMENT_LIMITS.dividendPercent),
   );
   return {
+    ...optionalFee(patch.annualFeePercent, current.annualFeePercent),
     lumpSum: amountOr(patch.lumpSum, current.lumpSum),
     yearlyContribution: amountOr(patch.yearlyContribution, current.yearlyContribution),
     years: wholeOr(patch.years, current.years, INVESTMENT_LIMITS.years),

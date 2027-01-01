@@ -53,6 +53,8 @@ const PLAN_KEYS: readonly (keyof JourneyPlanFields)[] = [
   'inflationPercent',
   'refundMode',
   'allowOverContribution',
+  'annualFeePercent',
+  'indexTax',
 ];
 
 /**

@@ -84,6 +84,9 @@ export interface FinancialProfile {
   // Goals
   readonly goals: readonly PlanGoal[];
   readonly risk: PlanRisk;
+  /** Yearly investment fees as a percent: fund, platform and advice together. */
+  readonly annualFeePercent: number;
+  readonly indexTax: boolean;
 }
 
 export const DEFAULT_PROFILE: FinancialProfile = {
@@ -130,6 +133,8 @@ export const DEFAULT_PROFILE: FinancialProfile = {
   hasWill: false,
   goals: [],
   risk: 'balanced',
+  annualFeePercent: 1,
+  indexTax: true,
 };
 
 /** Whole-number and bounded fields; every other number is a finite amount of 0 or more. */
@@ -140,6 +145,7 @@ const RANGES: Partial<Record<keyof FinancialProfile, { min: number; max: number;
     medicalMembers: { min: 0, max: 10, whole: true },
     retirementAge: { min: 55, max: 80, whole: true },
     bondRatePercent: { min: 0, max: 30, whole: false },
+    annualFeePercent: { min: 0, max: 5, whole: false },
   };
 
 const CHOICES: Partial<Record<keyof FinancialProfile, readonly string[]>> = {

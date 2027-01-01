@@ -279,7 +279,7 @@ describe('RaPage', () => {
   it('gives every input an accessible label', async () => {
     const { root } = await render();
     const inputs = Array.from(root.querySelectorAll('input'));
-    expect(inputs.length).toBe(22);
+    expect(inputs.length).toBe(24);
     for (const input of inputs) {
       const named = (input.labels?.length ?? 0) > 0 || !!input.getAttribute('aria-label')?.trim();
       expect(named, `${input.type} input`).toBe(true);
@@ -311,7 +311,11 @@ describe('RaPage', () => {
     const items = Array.from(root.querySelectorAll('rw-line-chart .rw-line-chart__item')).map((i) =>
       text(i),
     );
-    expect(items).toEqual(['Balance', "Paid in (with today's balance)"]);
+    expect(items).toEqual([
+      'Balance',
+      "Paid in (with today's balance)",
+      'Returns 2 points lower to higher',
+    ]);
     expect(text(root.querySelector('rw-line-chart .rw-line-chart__title--x'))).toBe('Age');
     expect(text(root.querySelector('.ra__card .ra__text'))).toContain(
       'The shaded gap between the lines is investment growth.',

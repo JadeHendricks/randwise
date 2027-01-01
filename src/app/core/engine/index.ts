@@ -149,3 +149,5 @@ export type {
   JourneyYear,
   RefundMode,
 } from './journey';
+export { SCENARIO_SPREAD, monthlyRate, netOfFee } from './rates';
+export { indexTaxTables } from './tax-tables';

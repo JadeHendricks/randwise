@@ -326,8 +326,8 @@ describe('RetirePage', () => {
   it('gives every input an accessible label', async () => {
     const { root } = await render();
     const inputs = Array.from(root.querySelectorAll('input'));
-    // 14 amount fields (a number input and a slider each) and the two lump-sum radios.
-    expect(inputs.length).toBe(30);
+    // 15 amount fields (a number input and a slider each) and the two lump-sum radios.
+    expect(inputs.length).toBe(32);
     for (const input of inputs) {
       const named = (input.labels?.length ?? 0) > 0 || !!input.getAttribute('aria-label')?.trim();
       expect(named, `${input.type} input`).toBe(true);

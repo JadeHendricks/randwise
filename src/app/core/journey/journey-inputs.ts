@@ -1,7 +1,7 @@
 import type { Assumptions } from '../data/assumptions';
 import { MAX_RA_RETIREMENT_AGE, type RefundMode } from '../engine';
 import type { RaHandoffValues } from '../plan/plan-profile';
-import { amountOr, percentOr, wholeOr } from '../ra/ra-inputs';
+import { amountOr, optionalFee, optionalFlag, percentOr, wholeOr } from '../ra/ra-inputs';
 import { SALARY_LIMITS } from '../salary/salary-inputs';
 
 /** The Journey choices that are not part of a Salary handoff. */
@@ -30,6 +30,10 @@ export interface JourneyPlanFields {
   readonly refundMode: RefundMode;
   /** Whether money above a TFSA limit is invested anyway (and taxed 40%). */
   readonly allowOverContribution: boolean;
+  /** Yearly fees (fund, platform and advice), as a percent; absent means none. */
+  readonly annualFeePercent?: number;
+  /** Raise later years' tax tables with inflation. */
+  readonly indexTax?: boolean;
 }
 
 /** Everything the Journey page works from: the Salary figures plus the journey choices. */
@@ -96,6 +100,8 @@ export function sanitiseJourneyPlan(
   current: JourneyPlanFields,
 ): JourneyPlanFields {
   return {
+    ...optionalFee(patch.annualFeePercent, current.annualFeePercent),
+    ...optionalFlag(patch.indexTax, current.indexTax),
     retirementAge: wholeOr(
       patch.retirementAge,
       current.retirementAge,

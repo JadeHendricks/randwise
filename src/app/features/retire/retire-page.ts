@@ -288,6 +288,7 @@ export class RetirePage {
       ringCentre: formatPercent(current.ringPercent / 100, 0),
       projectedNominal: roundRand(current.projection.final.nominal),
       projectedReal: rand(current.projection.final.real),
+      scenarioRange: `${rand(estimate.scenarios.low)} to ${rand(estimate.scenarios.high)}`,
       surplus: gap >= 0,
       gapAmount: roundRand(Math.abs(gap)),
       capitalTotal: roundRand(capital.total),

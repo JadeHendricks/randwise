@@ -135,7 +135,9 @@ export class ToolboxStore {
 
   private investmentFromProfile(): Partial<InvestmentInputs> {
     const p = this.mine();
-    return p ? { tfsaLifetimeUsed: p.tfsaLifetimeUsed } : {};
+    return p
+      ? { tfsaLifetimeUsed: p.tfsaLifetimeUsed, annualFeePercent: p.annualFeePercent }
+      : {};
   }
 
   // Emergency fund ----------------------------------------------------------------------------

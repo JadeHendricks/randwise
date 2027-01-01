@@ -26,6 +26,7 @@ export function raFromProfile(
     startingBalance: raBalance(p),
     retirementAge: p.retirementAge,
     returnPercent: assumptions ? riskReturnPercent(p.risk, assumptions) : base.returnPercent,
+    annualFeePercent: p.annualFeePercent,
   };
 }
 
@@ -44,6 +45,8 @@ export function retireFromProfile(
     retirementReturnPercent: assumptions
       ? retirementReturnPercent(p.risk, assumptions)
       : base.retirementReturnPercent,
+    annualFeePercent: p.annualFeePercent,
+    indexTax: p.indexTax,
   };
 }
 
@@ -63,6 +66,8 @@ export function journeyFromProfile(
     tfsaTopUpMonthly: p.tfsaMonthly,
     returnPercent: growth,
     tfsaReturnPercent: growth,
+    annualFeePercent: p.annualFeePercent,
+    indexTax: p.indexTax,
   };
 }
 

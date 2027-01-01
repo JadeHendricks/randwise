@@ -1,6 +1,7 @@
 import type { TaxYearData } from '../data/tax-year.schema';
 import { MONTHS_PER_YEAR, assertAmount, assertWholeNumber } from './money';
 import { payslip } from './payslip';
+import { monthlyRate as toMonthly } from './rates';
 import { retirementDeduction } from './retirement';
 import type { TaxTables } from './tax-tables';
 
@@ -298,7 +299,7 @@ export function raProjection(
   assertRate('inflation', inflation);
   assertWholeNumber('years', years, MAX_YEARS);
 
-  const monthlyRate = (1 + annualReturn) ** (1 / MONTHS_PER_YEAR) - 1;
+  const monthlyRate = toMonthly(annualReturn, 'effective');
   const start: RaYear = {
     year: 0,
     contributions: 0,

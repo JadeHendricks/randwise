@@ -13,7 +13,7 @@ import {
   raTaxSaving,
 } from './ra';
 import { rebates } from './rebates';
-import type { TaxBracket, TaxTables } from './tax-tables';
+import { type TaxBracket, type TaxTables, indexTaxTables } from './tax-tables';
 
 /**
  * Retire at 55 engine: the income a goal needs, the capital that buys it, the lump sum, the
@@ -375,6 +375,7 @@ export interface DrawdownInput {
   /** For today's money. */
   readonly yearsBeforeRetirement: number;
   readonly medicalMembers?: number;
+  readonly taxIndexation?: number;
 }
 
 export interface DrawdownYear {
@@ -456,7 +457,8 @@ export function simulateDrawdown(input: DrawdownInput, tables: TaxTables): Drawd
         maxRateExceededAge = age;
       }
     }
-    const tax = annuityIncomeTax(income, age, tables, medicalMembers);
+    const later = indexTaxTables(tables, yearsBeforeRetirement + t, input.taxIndexation ?? 0);
+    const tax = annuityIncomeTax(income, age, later, medicalMembers);
     series.push({
       age,
       balance,
@@ -485,6 +487,8 @@ export interface RetireInput {
   readonly monthlyContribution: number;
   readonly escalation: number;
   readonly horizonAge?: number;
+  /** Yearly rise in the tax tables' rand amounts for later years; 0 or absent keeps this year's. */
+  readonly taxIndexation?: number;
 }
 
 export type RetireIssue =
@@ -583,7 +587,12 @@ export function retirePlan(
   const nominalMonthly = inflateToRetirement(input.goalNetMonthlyToday, inflation, years);
   const nominalAnnual = nominalMonthly * MONTHS_PER_YEAR;
 
-  const income = grossAnnuityFromNet(nominalAnnual, retirementAge, tables, medicalMembers);
+  const income = grossAnnuityFromNet(
+    nominalAnnual,
+    retirementAge,
+    indexTaxTables(tables, years, input.taxIndexation ?? 0),
+    medicalMembers,
+  );
   const annuity = livingAnnuityCapital(income.grossAnnual, input.drawdownRate, rules);
   const capital = capitalAtRetirement(annuity, takeLumpSum, rules);
 
@@ -626,6 +635,7 @@ export function retirePlan(
     maxRate: rules.drawdownMax,
     yearsBeforeRetirement: years,
     medicalMembers,
+    taxIndexation: input.taxIndexation,
   };
 
   return {
