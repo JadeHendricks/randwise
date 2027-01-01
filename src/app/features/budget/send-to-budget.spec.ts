@@ -57,7 +57,7 @@ describe('Handoffs into the Budget', () => {
 
   async function sendTo(harness: RouterTestingHarness, label: string) {
     const target = Array.from(rootOf(harness).querySelectorAll('rw-send-to button')).find((b) =>
-      text(b).startsWith(label),
+      label === 'Retirement' ? text(b) === label : text(b).startsWith(label),
     ) as HTMLButtonElement | undefined;
     if (!target) throw new Error(`no send-to target "${label}"`);
     target.click();
@@ -122,14 +122,14 @@ describe('Handoffs into the Budget', () => {
     expect(field(root, 'Retirement annuity (RA) per month').value).toBe('2500');
   });
 
-  it('Retire at 55 to Budget sets the RA line to the contribution the plan needs', async () => {
+  it('Retirement to Budget sets the RA line to the contribution the plan needs', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/retire');
     await sendTo(harness, 'Budget');
 
     const root = rootOf(harness);
     expect(TestBed.inject(Router).url).toBe('/budget');
-    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Retire at 55');
+    expect(text(root.querySelector('rw-handoff-chip'))).toContain('From Retirement');
     expect(field(root, 'Retirement annuity (RA) per month').value).toBe('46864.26');
   });
 });

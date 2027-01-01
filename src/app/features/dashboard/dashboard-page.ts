@@ -113,7 +113,7 @@ export class DashboardPage {
     };
   });
 
-  // Plain text too. Null when there is no tax data or the Retire at 55 figures fail.
+  // Plain text too. Null when there is no tax data or the Retirement figures fail.
   protected readonly retireFigures = computed(() => {
     const retire = this.context.retireOutputs();
     if (!retire) return null;
@@ -168,7 +168,7 @@ export class DashboardPage {
   protected readonly retireUnavailable = computed(() =>
     this.context.retireEstimate() === null
       ? 'Tax data is unavailable.'
-      : 'Check the figures on the Retire at 55 page.',
+      : 'Check the figures on the Retirement page.',
   );
   // Why: the estimator returns null for "no tax data" and a message for a failed estimate.
   protected readonly unavailable = computed(() => {

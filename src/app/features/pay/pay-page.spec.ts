@@ -239,7 +239,7 @@ describe('PayPage', () => {
     const targets = Array.from(sendTo?.querySelectorAll('.rw-send-to__target') ?? []);
     expect(targets.map((target) => text(target))).toEqual([
       'Retirement annuity',
-      'Retire at 55',
+      'Retirement',
       'Budget',
       'Journey',
     ]);

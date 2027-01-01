@@ -55,7 +55,7 @@ export function nextRaSlice(
 }
 
 function receive(slice: RaSlice, handoff: Handoff<'ra'>): RaSlice {
-  // Plan keys only come from Retire at 55; a Salary send has none, so it leaves the plan alone.
+  // Plan keys only come from Retirement; a Salary send has none, so it leaves the plan alone.
   const planPatch: Partial<RaPlanFields> = {};
   for (const key of PLAN_KEYS) {
     const value = handoff.values[key];

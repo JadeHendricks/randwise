@@ -31,6 +31,15 @@
 
     <div class="tool__block">
       <h3 class="tool__subtitle">Your tax</h3>
+      @if (store.savingsPot() !== null) {
+        <p class="tool__note">
+          Your savings pot holds R {{ store.savingsPot() }}.
+          @if (inputs().withdrawal > (store.savingsPot() ?? 0)) {
+            You cannot withdraw more than that.
+          }
+        </p>
+      }
+
       <rw-amount-field
         label="Taxable income per year"
         prefix="R"

@@ -79,7 +79,7 @@ function randText(amount: number): string {
 }
 
 /**
- * The Retire at 55 page. Every figure comes from the shared PlanContextStore (which runs the pure
+ * The Retirement page. Every figure comes from the shared PlanContextStore (which runs the pure
  * engine); this component only rounds and formats engine results for display (and divides a
  * yearly amount by 12 for a monthly one) and sends edits back through `updateRetire`.
  */

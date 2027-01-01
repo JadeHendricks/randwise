@@ -63,3 +63,24 @@
 - The scenario band is on the RA chart; Retirement shows the range as text. Journey has no band.
 - Spec changes: two more inputs on RA and Retirement (the fee field) and one more legend entry on
   the RA chart (the band).
+
+## Projection accuracy
+
+- Fees and bracket indexation are on once you have a profile (1% fees, indexation on). Example
+  figures before that have neither, so the hand-derived specs still describe them.
+- A fee is taken off the return as (1 + r)(1 - fee) - 1.
+- Lump sum tables, the retirement cap and UIF are not indexed.
+- The scenario band is on the RA chart; Retirement shows the range as text. Journey has no band.
+- Spec changes: two more inputs on RA and Retirement (the fee field) and one more legend entry on
+  the RA chart (the band).
+
+## Tax accuracy
+
+- s6B follows the Budget tax guide wording.
+- The interest estimate uses the repo rate on the profile's interest-earning cash.
+- The senior age (65) stays a constant: the data file holds the two exemption amounts, not the age.
+- A side business makes you provisional once any tax is due; rental and interest only above the
+  exemption.
+- Living annuity drawdown is still checked against the data-file range by the Retirement estimate,
+  which reports it; the slider is not narrowed.
+- The two-pot split of the opening RA balance in projections is still treated as vested.

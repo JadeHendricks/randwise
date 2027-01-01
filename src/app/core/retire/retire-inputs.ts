@@ -4,7 +4,7 @@ import type { RaHandoffValues } from '../plan/plan-profile';
 import { amountOr, optionalFee, optionalFlag, percentOr, wholeOr } from '../ra/ra-inputs';
 import { SALARY_LIMITS } from '../salary/salary-inputs';
 
-/** The Retire at 55 choices that are not part of a Salary handoff. */
+/** The Retirement choices that are not part of a Salary handoff. */
 export interface RetirePlanFields {
   /** The take-home income wanted in retirement, rands a month in today's money. */
   readonly goalNetMonthly: number;

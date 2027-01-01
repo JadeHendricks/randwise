@@ -1,6 +1,6 @@
 import { ReportRow, rand, text } from '../core/pdf/report-model';
 
-/** The salary profile the RA, Retire at 55 and Journey pages share (their `RaHandoffValues`). */
+/** The salary profile the RA, Retirement and Journey pages share (their `RaHandoffValues`). */
 export interface ProfileInputs {
   readonly grossMonthly: number;
   readonly age: number;

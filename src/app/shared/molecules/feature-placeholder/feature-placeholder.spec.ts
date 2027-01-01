@@ -11,7 +11,7 @@ describe('FeaturePlaceholder', () => {
     fixture.componentRef.setInput('item', navItem('retire'));
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('h2')?.textContent).toBe('Retire at 55');
+    expect(root.querySelector('h2')?.textContent).toBe('Retirement');
     expect(root.textContent).toContain('Check what an early retirement could look like.');
     expect(root.querySelector('rw-chip')?.textContent).toContain('Coming soon');
     expect(root.querySelector('a')?.getAttribute('href')).toBe('/');

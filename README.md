@@ -69,8 +69,8 @@ others. The header badge notes that figures are verified per tax year and that s
   [Pay page and charts](#pay-page-and-charts).
 - **RA** (`/ra`) — retirement-annuity projection: your s11F tax-deductible room, the tax a
   contribution saves, and the two-pot split. See [RA calculator and handoff](#ra-calculator-and-handoff).
-- **Retire at 55** (`/retire`) — the monthly contribution to retire on a target income, a
-  living-annuity drawdown and the one-third lump sum, with its tax. See [Retire at 55](#retire-at-55).
+- **Retirement** (`/retire`) — the monthly contribution to retire on a target income, a
+  living-annuity drawdown and the one-third lump sum, with its tax. See [Retirement](#retire-at-55).
 - **Budget** (`/budget`) — a 50/30/20-style spending plan from take-home pay, with RA headroom, TFSA
   limit and emergency-fund checks. See [Budget](#budget).
 - **Journey** (`/journey`) — an RA contribution and its tax refund invested in a TFSA, year by year,
@@ -79,7 +79,7 @@ others. The header badge notes that figures are verified per tax year and that s
   plan and opens each step in the right calculator. See [Plan Builder](#plan-builder).
 - **Toolbox** (`/toolbox`) — emergency fund, home loan, two-pot withdrawal and TFSA-vs-taxable, each
   its own tool. See [Toolbox](#toolbox).
-- **Dashboard** (`/`) — a quick view of your current take-home, RA, Retire at 55, Budget and Journey.
+- **Dashboard** (`/`) — a quick view of your current take-home, RA, Retirement, Budget and Journey.
 - **PDF export** — every calculator and plan can download its result as a PDF whose footer repeats the
   tax year, its status and the "Estimates only, not financial advice" disclaimer.
 
@@ -92,8 +92,8 @@ independently reconfirmed. Read this before relying on an output.
 
 - **Annual-equivalent PAYE.** Monthly PAYE is the annual tax divided by 12. SARS's monthly deduction
   tables round per period, so a real payslip can differ by a few cents.
-- **s6B medical credit ignored.** Only the s6A medical-scheme-fees credit is applied, as PAYE does;
-  the s6B additional medical-expenses credit is not.
+- **s6B on the payslip.** PAYE applies only the s6A credit. The additional s6B credit is shown
+  in "Your full tax year" on Pay, because you claim it when you file.
 - **UIF on cash salary only.** The employer retirement fringe benefit is left out of UIF; it only
   matters below the UIF earnings ceiling.
 - **Carried-forward / draft fields.** When a value for a new tax year cannot be confirmed, the last
@@ -102,7 +102,7 @@ independently reconfirmed. Read this before relying on an output.
 - **Living annuity limits** (2.5% to 17.5%) come from a 2014 gov.za notice. A replacement notice at a
   new address would not be noticed.
 - **Single lifetime lump sum.** The retirement lump-sum table is cumulative over a lifetime, so
-  Retire at 55 assumes the one-third lump sum is your only retirement/withdrawal lump sum; earlier
+  Retirement assumes the one-third lump sum is your only retirement/withdrawal lump sum; earlier
   ones would raise the tax.
 - **Drawdown / this-year tax tables in retirement.** Future income is taxed with the current year's
   tables (not inflated), so tax in later years is overstated and the capital needed is on the high
@@ -241,13 +241,13 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - Two-pot: new contributions are split between the savings and retirement pots using the shares in the tax-year file. Your opening balance is treated as the vested pot and is not split, which is a simplification. No withdrawals are modelled.
 - Assumptions come from the rates data: inflation is CPI, the return is CPI plus 5 percentage points, and "Use cash return" switches to the repo rate. If rates are unavailable both start at 0.
 - `PlanContextStore` (`core/plan`) is where calculators share figures. Its profile wraps the Salary inputs and estimate and stays live. A "Send to" handoff carries the Salary figures, with their source, to the RA page, which shows a "From Salary" chip and an Undo button that restores your earlier RA figures. Outputs (RA headroom and tax saving) feed the dashboard.
-- `rw-send-to` appears on the Pay, RA, Retire at 55, Budget and Journey results. Every target works (Retirement annuity, Retire at 55, Budget and Journey), and each page leaves itself out. The component can still show a target without a route as "Coming soon", but none of the shipped targets does.
+- `rw-send-to` appears on the Pay, RA, Retirement, Budget and Journey results. Every target works (Retirement annuity, Retirement, Budget and Journey), and each page leaves itself out. The component can still show a target without a route as "Coming soon", but none of the shipped targets does.
 - Dashboard: the RA tile reads the store and is labelled "Illustrative RA" until you change or send figures, then "Your RA". It is plain text, so the dashboard still has one money figure.
 - Kept for the tab’s session: a reload restores the sent figures and RA edits. Estimates only.
 
-## Retire at 55
+## Retirement
 
-- The Retire at 55 page (`/retire`) starts from an example (R50 000 a month after tax from age 55, on a R30 000 salary, R2 000 a month saved today) and works out the monthly RA contribution that reaches it, the capital needed at retirement, how on track the current contribution is, the return you would need to keep today's contribution, and how long the money lasts. Kept for the tab’s session.
+- The Retirement page (`/retire`) starts from an example (R50 000 a month after tax from age 55, on a R30 000 salary, R2 000 a month saved today) and works out the monthly RA contribution that reaches it, the capital needed at retirement, how on track the current contribution is, the return you would need to keep today's contribution, and how long the money lasts. Kept for the tab’s session.
 - Engine: `core/engine/retire.ts` is pure TypeScript. Accumulation reuses `raProjection` from the RA engine (yearly rates compounded monthly, contributions at the end of each month rising once a year), so there is one compounding loop. The contribution and return solvers are bounded bisections over that projection.
 - Order of the maths: the net income goal is inflated to the retirement year, grossed up for annuity tax, divided by the drawdown rate to get the living annuity capital, and, if a lump sum is taken, grossed up again so that two thirds still buy that annuity. The result is also shown in today's money.
 - Tax on annuity income uses the tax-year file: the income tax brackets, the rebates for the age in each year, and the s6A medical scheme fees credit capped at the tax. There is no UIF and no s11F deduction, because annuity income is neither remuneration nor a retirement contribution. The gross-up is solved by bisection.
@@ -257,8 +257,8 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - One-third lump sum: up to one third of the RA can be taken as cash and the rest buys an annuity. The lump sum is taxed on the retirement lump sum table from the tax-year file. That table is cumulative over a lifetime, so the page assumes this is your only retirement or withdrawal lump sum; earlier ones would raise the tax. If the whole value is at or below the de minimis amount (R360 000), a note says you may be allowed to take it all as cash, but the plan still assumes a living annuity.
 - Two-pot: the one-third rule is applied to the whole RA value, which is a simplification of the two-pot rules.
 - Defaults come from the rates data: inflation is CPI, the return before retirement is CPI plus 5 percentage points, and the return in retirement is CPI plus 3 percentage points. If rates are unavailable they start at 0. Retirement age runs from 55 to 80; the field reaches 40 so the "before 55" message can show.
-- Handoffs: Pay can send the Salary figures to Retire at 55 ("From Salary"). RA sends its contribution, yearly increase, balance, returns and retirement age ("From RA"). Retire at 55 sends the solved contribution (to the cent) and the same plan figures to RA ("From Retire at 55"). Each send shows a chip with Undo that restores the earlier figures. Sending from Salary to RA is unchanged.
-- Dashboard: the Retire at 55 tile reads the store and is labelled "Illustrative plan" until you change or send figures, then "Your plan". It shows the contribution needed and "On track" as plain text, so the dashboard still has one money figure.
+- Handoffs: Pay can send the Salary figures to Retirement ("From Salary"). RA sends its contribution, yearly increase, balance, returns and retirement age ("From RA"). Retirement sends the solved contribution (to the cent) and the same plan figures to RA ("From Retirement"). Each send shows a chip with Undo that restores the earlier figures. Sending from Salary to RA is unchanged.
+- Dashboard: the Retirement tile reads the store and is labelled "Illustrative plan" until you change or send figures, then "Your plan". It shows the contribution needed and "On track" as plain text, so the dashboard still has one money figure.
 - Estimates only.
 
 ## Budget
@@ -272,7 +272,7 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - RA check: the RA line is paid from take-home on top of any payroll contributions, so it is measured against your remaining s11F room (`raHeadroom`). The part above the room gets no deduction. The yearly tax saving (from `raTaxSaving`) comes back as a refund when you are assessed.
 - TFSA check: the line times 12 is measured against the yearly limit (R46 000) and the lifetime limit (R500 000, less the "TFSA contributions made so far" input, which counts contributions, not growth). SARS taxes the excess at 40%. The tax is charged once, on the larger excess, so a rand is never penalised twice.
 - Emergency fund: the target is the months you choose (1 to 12, default 3) times your needs. The page shows progress and how many months until you reach it at the current line.
-- Send to: the Budget sends its income and RA line to RA and Retire at 55, and its RA line, TFSA line, TFSA contributions so far and a note about the budget to the Journey. A chip with Undo shows when figures arrive from another page.
+- Send to: the Budget sends its income and RA line to RA and Retirement, and its RA line, TFSA line, TFSA contributions so far and a note about the budget to the Journey. A chip with Undo shows when figures arrive from another page.
 - Estimates only.
 
 ## Journey
@@ -285,7 +285,7 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - Milestones: today, the first year the RA uses all the deduction room, the first year the TFSA reaches its yearly limit, the year the lifetime limit is reached, and retirement. They show as an ordered timeline, and the year table sits in a collapsed `details` element.
 - Simplifications: every year is taxed with this year's tax tables, which are not raised for inflation, so with income growth later tax savings are on the high side. Payroll retirement contributions rise with income. An RA excess above the deduction room is reported each year but not carried forward to later years. The RA opening balance is not split into the two pots.
 - Inputs added for the TFSA: its opening balance, "TFSA contributions made so far" and its own return. Defaults come from the rates data: inflation and income growth are CPI, and both returns are CPI plus 5 percentage points (0 without rates). The retirement age runs from 55 to 80; the field reaches 40 so the "before 55" message can show.
-- Handoffs: Journey sends the salary side and the RA plan to RA and Retire at 55, and its RA and TFSA amounts to the Budget. A Budget send adds a note about the budget that is shown but not used in the maths.
+- Handoffs: Journey sends the salary side and the RA plan to RA and Retirement, and its RA and TFSA amounts to the Budget. A Budget send adds a note about the budget that is shown but not used in the maths.
 - Dashboard: the Budget and Journey tiles read the store, are labelled "Illustrative" until you change or send figures, then "Your budget" and "Your journey", and are plain text, so the dashboard still has one money figure.
 - Estimates only.
 
@@ -299,7 +299,7 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
   - Emergency fund: take-home, the emergency-fund target and how long it takes, budget fit.
   - Buy a home: take-home and what housing can cost in your budget.
 - Assumptions (listed on the summary): no medical aid and no other deductions. The risk choice maps to CPI plus 2, 5 or 7 percentage points and can be changed in the calculators. The retirement return is the lower of that and CPI plus 3. Essentials are taken as 50% of take-home pay. The TFSA balance you enter is treated as contributions already made. Planning horizons depend on the goal.
-- Open in X: each step opens a calculator with the figures filled in. Retire at 55, RA, Budget and Journey receive them through `PlanContextStore` handoffs, with a "From Plan" chip and Undo. Pay has no chip because Pay owns the inputs, so "Open in Pay" sets the Salary inputs directly.
+- Open in X: each step opens a calculator with the figures filled in. Retirement, RA, Budget and Journey receive them through `PlanContextStore` handoffs, with a "From Plan" chip and Undo. Pay has no chip because Pay owns the inputs, so "Open in Pay" sets the Salary inputs directly.
 - Buy a home shows the housing share of your budget and has no "Open in" button. A note points to the Toolbox, which has a home-loan calculator (`/toolbox/home-loan`); the Plan Builder does not send figures to it.
 - Answers are kept for the tab’s session. The dashboard Plan tile shows where you are (start, continue or view your plan) and contains no money figures. Estimates only.
 
@@ -317,7 +317,7 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 
 ## PDF export
 
-- Where: a **Download PDF** button sits under the headline result on Pay, RA, Retire at 55, Budget and Journey, in the action row of the Plan summary, and under the headline result on the four Toolbox tools. The Toolbox landing page has no results, so it has no button.
+- Where: a **Download PDF** button sits under the headline result on Pay, RA, Retirement, Budget and Journey, in the action row of the Plan summary, and under the headline result on the four Toolbox tools. The Toolbox landing page has no results, so it has no button.
 - What a PDF holds (A4, light colours whatever the theme): the app name and report title, a subtitle, **Inputs** (what you entered), **Results** (key figures in en-ZA format, e.g. `R 25 141,88`), **Charts** (the charts on the page, as vector graphics), **Warnings** and **Notes**. Every page has a footer with the tax-year label, its status and the date it was checked, the SARB rates date, `Estimates only, not financial advice.`, the date generated and page numbers. Long reports run over several pages. The file is named like `randwise-pay-2026-10-23.pdf`.
 - Left out: year-by-year tables (too wide for A4 portrait) and the Budget dot matrix (it repeats the bar). Text uses the built-in Helvetica font, so characters outside Windows-1252 are dropped and arrows are written as "to".
 - Privacy and size: the PDF is built in your browser and saved as a local download. Nothing is sent anywhere or stored. `jspdf` and `svg2pdf.js` are the only runtime dependencies besides Angular, pinned to exact versions. They load with `await import()` on the first click, in separate lazy chunks that are never part of the initial bundle. If they fail to load (offline, say), the button shows an inline error and works again on the next click.

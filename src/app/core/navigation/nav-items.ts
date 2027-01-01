@@ -49,8 +49,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
   {
     path: 'retire',
-    label: 'Retire at 55',
-    heading: 'Retire at 55',
+    label: 'Retirement',
+    heading: 'Retirement',
     description: 'Check what an early retirement could look like.',
     icon: 'retire',
     group: 'Plan',

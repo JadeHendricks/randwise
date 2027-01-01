@@ -18,7 +18,7 @@ export type HandoffSource =
 export const HANDOFF_SOURCE_LABELS: Record<HandoffSource, string> = {
   salary: 'Salary',
   ra: 'RA',
-  retire: 'Retire at 55',
+  retire: 'Retirement',
   budget: 'Budget',
   journey: 'Journey',
   plan: 'Plan',
@@ -27,12 +27,12 @@ export const HANDOFF_SOURCE_LABELS: Record<HandoffSource, string> = {
 
 /**
  * What a handoff to the RA calculator carries: the Salary figures, and optionally RA plan values
- * (Retire at 55 sends the contribution it solved for). A Salary send has no plan values.
+ * (Retirement sends the contribution it solved for). A Salary send has no plan values.
  */
 export type RaHandoffPayload = RaHandoffValues & Partial<RaPlanFields>;
 
 /**
- * What a handoff to Retire at 55 carries: the Salary figures, and optionally retirement plan values
+ * What a handoff to Retirement carries: the Salary figures, and optionally retirement plan values
  * (the RA page sends its contribution, balance, returns and retirement age).
  */
 export type RetireHandoffPayload = RaHandoffValues & Partial<RetirePlanFields>;

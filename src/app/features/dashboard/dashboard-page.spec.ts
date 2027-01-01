@@ -99,7 +99,7 @@ describe('DashboardPage', () => {
     expect(root.querySelectorAll('.rw-money__figure').length).toBe(1);
     const clone = root.cloneNode(true) as HTMLElement;
     clone.querySelector('.dashboard__hero')?.remove();
-    // The RA, Retire at 55, Budget and Journey tiles are live now, so this covers the placeholder
+    // The RA, Retirement, Budget and Journey tiles are live now, so this covers the placeholder
     // tiles only.
     for (const live of ['ra', 'retire', 'budget', 'journey']) {
       clone.querySelector('.dashboard__' + live)?.remove();
@@ -136,7 +136,7 @@ describe('DashboardPage', () => {
   const retireTile = (root: HTMLElement) =>
     normaliseSpaces(root.querySelector('.dashboard__retire')?.textContent);
 
-  it('shows a live illustrative Retire at 55 tile with the required contribution', async () => {
+  it('shows a live illustrative Retirement tile with the required contribution', async () => {
     const root = (await render()).nativeElement as HTMLElement;
     const tile = retireTile(root);
     expect(tile).toContain('Illustrative plan');
@@ -151,7 +151,7 @@ describe('DashboardPage', () => {
     );
   });
 
-  it('labels the Retire at 55 tile "Your plan" once the plan is edited', async () => {
+  it('labels the Retirement tile "Your plan" once the plan is edited', async () => {
     const fixture = await render();
     TestBed.inject(PlanContextStore).updateRetire({ goalNetMonthly: 20_000 });
     await fixture.whenStable();
@@ -162,12 +162,12 @@ describe('DashboardPage', () => {
     expect(tile).toContain('On track: 12%');
   });
 
-  it('asks to check the figures when the Retire at 55 plan fails', async () => {
+  it('asks to check the figures when the Retirement plan fails', async () => {
     const fixture = await render();
     TestBed.inject(PlanContextStore).updateRetire({ drawdownPercent: 2.4 });
     await fixture.whenStable();
     const tile = retireTile(fixture.nativeElement as HTMLElement);
-    expect(tile).toContain('Check the figures on the Retire at 55 page.');
+    expect(tile).toContain('Check the figures on the Retirement page.');
     expect(tile).not.toContain('a month to retire at');
   });
 
