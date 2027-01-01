@@ -28,3 +28,13 @@
 - The startup fetch is not awaited, so a slow SARS page never delays the first paint.
 - An untouched plan follows new rates. Once any plan figure is edited, that plan keeps all of its
   figures, including the rate assumptions.
+
+## Tax data sources
+
+- `2027.json` is marked `verified` after each field was compared with the official pages and PDFs on
+  1 January 2027 (18 of 18 match).
+- PDFs are turned into text with `unpdf`, a dev dependency used only by the Node scripts.
+- A guide for the wrong year is refused: its individuals' table heading must name the year.
+- The earliest RA age rests on one sentence on the SARS lump sum page. The Budget guide does not state it.
+- The SARS CGT page is no longer fetched; the guide gives both CGT figures.
+- For Task 9: the guide's s6B wording matches the formulas in the plan.
