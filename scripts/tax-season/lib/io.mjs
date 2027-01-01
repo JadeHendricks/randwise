@@ -43,7 +43,14 @@ export function createNodeFs() {
   };
 }
 
-/** A GET that returns the body text. Throws on a non-2xx answer or when `timeoutMs` passes. */
+/** The text of a PDF. Loaded on demand: only the Budget guide and gov.za notices need it. */
+export async function pdfText(bytes) {
+  const { extractText, getDocumentProxy } = await import('unpdf');
+  const { text } = await extractText(await getDocumentProxy(bytes), { mergePages: true });
+  return text;
+}
+
+/** A GET that returns the body text (the extracted text for a PDF). Throws on a non-2xx answer or when `timeoutMs` passes. */
 export function createFetchText({
   timeoutMs,
   userAgent = 'Randwise tax-season check (local; reads public pages)',
@@ -54,6 +61,7 @@ export function createFetchText({
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-    return response.text();
+    if (!url.toLowerCase().endsWith('.pdf')) return response.text();
+    return pdfText(new Uint8Array(await response.arrayBuffer()));
   };
 }

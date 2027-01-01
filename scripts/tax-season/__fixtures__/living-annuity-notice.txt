@@ -1,0 +1,6 @@
+Test fixture: the wording of the gov.za living annuity notice.
+1. The annual amount of a living annuity is determined in accordance with the following:
+(a) not less than 2,5 per cent and not greater than 17,5 per cent of the value of the assets if the
+living annuity contract was concluded on or after 21 February 2007;
+(b) not less than 5 per cent and not greater than 20 per cent of the value of the assets if the
+living annuity contract was concluded before 21 February 2007,

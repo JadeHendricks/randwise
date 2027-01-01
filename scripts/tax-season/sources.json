@@ -18,8 +18,10 @@
     "tfsa": "https://www.sars.gov.za/types-of-tax/personal-income-tax/tax-free-investments/",
     "retirementLumpSum": "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/",
     "interestAndDividends": "https://www.sars.gov.za/tax-rates/income-tax/interest-and-dividends/",
-    "cgt": "https://www.sars.gov.za/tax-rates/income-tax/capital-gains-tax-cgt/",
     "dividendsTax": "https://www.sars.gov.za/types-of-tax/dividends-tax/",
+    "livingAnnuity": "https://www.gov.za/sites/default/files/gcis_document/201409/32005290.pdf",
+    "budgetGuide": "https://www.sars.gov.za/wp-content/uploads/Docs/Budget/Budget{budgetYear}/Budget-tax-guide-{budgetYear}-online-version-for-printing.pdf",
+    "transferDuty": "https://www.sars.gov.za/tax-rates/transfer-duty/",
     "twoPot": "https://www.sars.gov.za/latest-news/tax-directives-enhancements-and-tax-implications-of-the-two-pot-retirement-system/",
     "annuitisation": "https://www.sars.gov.za/latest-news/tax-directives-legislative-changes-and-system-enhancements/"
   }

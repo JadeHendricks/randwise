@@ -114,13 +114,13 @@ describe('TaxYearService', () => {
     });
   });
 
-  it('uses the bundled 2027 file by default', () => {
+  it('uses the bundled 2027 file by default, with 2026 behind it', () => {
     // Only the clock is pinned; DATA_SOURCE keeps its default.
     TestBed.configureTestingModule({
       providers: [{ provide: TODAY, useValue: () => new Date(2026, 9, 22) }],
     });
     const service = TestBed.inject(TaxYearService);
-    expect(service.availableYears()).toEqual([2027]);
+    expect(service.availableYears()).toEqual([2026, 2027]);
     expect(service.taxYear()?.taxYear).toBe(2027);
     expect(service.validationErrors()).toEqual([]);
   });

@@ -13,8 +13,9 @@ import { norm, parsePercent, parseRand, splitRange } from './text.mjs';
 
 const UNCHANGED = 'table (unchanged per SARS)';
 
-const MARKER = /^(\d{4}) tax year \(/;
-const MARKER_ANYWHERE = /\b\d{4} tax year \(/g;
+// The transfer duty page writes "2027 (With effect from 1 April 2026)".
+const MARKER = /^(\d{4}) (?:tax year \(|\(With effect from)/;
+const MARKER_ANYWHERE = /\b\d{4} (?:tax year \(|\(With effect from)/g;
 // Longer text is page prose, not a heading line such as "2027 tax year (...) - No changes".
 const MARKER_MAX_LENGTH = 250;
 
@@ -166,7 +167,7 @@ function tableRows($, table) {
 // "0% of taxable income" and "0%".
 const TAX_TEXT = new RegExp(
   String.raw`^(?:R?\s*(\d+(?: \d+)*)\s*\+\s*)?(\d+(?:[.,]\d+)?)\s*%` +
-    String.raw`(?:\s+of taxable income(?:\s+above\s+R?\s*(\d+(?: \d+)*))?)?$`,
+    String.raw`(?:\s+of (?:taxable income|the value)(?:\s+(?:above|exceeding)\s+R?\s*(\d+(?: \d+)*))?)?$`,
   'i',
 );
 
@@ -215,7 +216,8 @@ function parseBracketTable($, table) {
         .toArray()
         .map((cell) => norm($(cell).text())),
     )
-    .filter((cells) => cells.length > 0);
+    // Some tables write their heading row with ordinary cells.
+    .filter((cells) => cells.length > 0 && !/^value of/i.test(cells[0]));
   if (bodyRows.length < 2) return null;
 
   const rows = [];
@@ -422,7 +424,83 @@ const dividendsWithholdingRate = (page) => {
   return rate === null ? null : { value: rate, how: 'prose' };
 };
 
-/** Field -> the SARS page it is read from and how. */
+const amount = (text) => toInt(text.trim());
+const AMOUNT = String.raw`(\d+(?: \d{3})*)`;
+const PERCENT = String.raw`(\d+(?:[.,]\d+)?)`;
+
+/** The Budget tax guide (PDF text) names its year in the heading of the individuals' table. */
+const isGuideFor = (page, year) => page.text.includes(`Tax rates from 1 March ${year - 1} to`);
+
+const retirementDeduction = (page, year) => {
+  if (!isGuideFor(page, year)) return null;
+  const rate = onlyValue(
+    page.text,
+    new RegExp(`limited to ${PERCENT}% of the greater`),
+    percentValue,
+  );
+  const capped = new RegExp(`lower of R ?${AMOUNT} or ${PERCENT}% of taxable income`);
+  const annualCap = onlyValue(page.text, capped, (match) => amount(match[1]));
+  const capRate = onlyValue(page.text, capped, (match) => parsePercent(`${match[2]}%`));
+  if (rate === null || annualCap === null || capRate !== rate) return null;
+  return { value: { rate, annualCap }, how: 'guide' };
+};
+
+const cgt = (page, year) => {
+  if (!isGuideFor(page, year)) return null;
+  const annualExclusion = onlyValue(
+    page.text,
+    new RegExp(`Annual exclusion of R ?${AMOUNT} capital gain`),
+    randValue,
+  );
+  const effective = onlyValue(
+    page.text,
+    /Individuals and special trusts (\d+(?:\.\d+)?)%/,
+    percentValue,
+  );
+  // The guide's first "and above" row is the top of the individuals' table.
+  const top = /and above \d+(?: \d{3})* \+ (\d+)% of taxable income/.exec(page.text);
+  if (annualExclusion === null || effective === null || !top) return null;
+  const inclusionRate = Number((effective / parsePercent(`${top[1]}%`)).toFixed(4));
+  return {
+    value: { annualExclusion, inclusionRate },
+    how: 'guide',
+    note: 'inclusionRate derived: the maximum effective CGT rate divided by the top income tax rate',
+  };
+};
+
+const provisionalTaxExemption = (page, year) => {
+  if (!isGuideFor(page, year)) return null;
+  const value = onlyValue(
+    page.text,
+    new RegExp(`unregistered employer, will be R ?${AMOUNT} or less`),
+    randValue,
+  );
+  return value === null ? null : { value, how: 'guide' };
+};
+
+// A gov.za notice (PDF text). Paragraph (a) covers contracts from 21 February 2007.
+const livingAnnuityDrawdown = (page) => {
+  const found = new RegExp(
+    `not less than ${PERCENT} per cent and not greater than ${PERCENT} per cent` +
+      `[^;]*?on or after 21 February 2007`,
+  ).exec(page.text);
+  if (!found) return null;
+  const [minRate, maxRate] = [found[1], found[2]].map((part) => parsePercent(`${part}%`));
+  return { value: { minRate, maxRate }, how: 'notice' };
+};
+
+const earliestRaRetirementAge = (page) => {
+  const value = onlyValue(
+    page.text,
+    /retirement annuity fund on death, retirement, or termination of employment due to attaining the age of (\d+) years/,
+    (match) => Number(match[1]),
+  );
+  return value === null ? null : { value, how: 'prose' };
+};
+
+const transferDuty = (page, year) => bracketsFor(page, year, () => true);
+
+/** Field -> the page it is read from and how. */
 const EXTRACTORS = {
   incomeTaxBrackets: {
     page: 'individuals',
@@ -446,33 +524,25 @@ const EXTRACTORS = {
   annuitisationDeMinimis: { page: 'annuitisation', run: annuitisationDeMinimis },
   interestExemption: { page: 'interestAndDividends', run: interestExemption },
   dividendsWithholdingRate: { page: 'dividendsTax', run: dividendsWithholdingRate },
-};
-
-/*
- * Fields with no extractor. The scout carries them forward from last year (draft status) until a
- * person confirms them. To add a source for one of them:
- *   1. add the page URL under "sars" in sources.json,
- *   2. write an extractor above and register it in EXTRACTORS,
- *   3. add a fixture page and a spec for it.
- */
-export const NO_HTML_SOURCE = {
-  // The rate and cap are only in the Budget tax guide PDF. The HTML FAQ still says R350 000, so
-  // scraping it would put an out-of-date figure into the file.
-  retirementDeduction:
-    'no HTML source: the rate and cap are only in the Budget tax guide PDF (the SARS FAQ page still shows an old cap)',
-  // The 2.5% and 17.5% limits are only in a gov.za PDF.
-  livingAnnuityDrawdown: 'no HTML source: the drawdown limits are only in a gov.za PDF',
-  // Only in the Budget tax guide PDF.
-  earliestRaRetirementAge: 'no HTML source: only in the Budget tax guide PDF',
-  // The CGT page states the annual exclusion but no inclusion rate (it only lists effective
-  // rates). The field is one unit, so without the inclusion rate it is not scraped at all.
-  cgt: 'no HTML source: the CGT page shows the annual exclusion but no inclusion rate',
+  retirementDeduction: { page: 'budgetGuide', run: retirementDeduction },
+  cgt: { page: 'budgetGuide', run: cgt },
+  provisionalTaxExemption: { page: 'budgetGuide', run: provisionalTaxExemption },
+  livingAnnuityDrawdown: { page: 'livingAnnuity', run: livingAnnuityDrawdown },
+  earliestRaRetirementAge: { page: 'retirementLumpSum', run: earliestRaRetirementAge },
+  transferDuty: { page: 'transferDuty', run: transferDuty },
 };
 
 /** Field key -> the key of the SARS page it is read from (for reports). */
 export const FIELD_PAGES = Object.fromEntries(
   Object.entries(EXTRACTORS).map(([key, { page }]) => [key, page]),
 );
+
+/** `sources.sars` with the Budget year filled in: the guide for tax year 2027 is Budget 2026. */
+export function sourceUrlsFor(sars, year) {
+  return Object.fromEntries(
+    Object.entries(sars).map(([key, url]) => [key, url.replaceAll('{budgetYear}', year - 1)]),
+  );
+}
 
 /**
  * Reads every field it can from the fetched pages for tax year `year`.
@@ -525,6 +595,5 @@ export function extractAll(pagesByKey, year, sourceUrls = {}) {
     };
   }
 
-  for (const [key, reason] of Object.entries(NO_HTML_SOURCE)) notes.push({ key, reason });
   return { extracted, notes };
 }

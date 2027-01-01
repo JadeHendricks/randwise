@@ -7,7 +7,7 @@ const previous = shippedPrevious();
 
 /**
  * A 2028 file made from the shipped 2027 one: primary rebate +4.0%, tfsa rejected and carried,
- * and the four fields that were already carried forward still carried.
+ * and UIF carried forward as well.
  */
 function sample() {
   const file = structuredClone(previous);
@@ -16,6 +16,7 @@ function sample() {
   file.verifiedOn = '2027-02-20';
   file.rebates.value.primary = 18533;
   file.tfsa.carriedForward = true;
+  file.uif.carriedForward = true;
 
   const decisions = {};
   for (const key of Object.keys(file)) {
@@ -47,7 +48,7 @@ describe('renderConsole', () => {
   it('prefixes every line and shows the status, the change as +4.0%, and the report path', () => {
     const lines = renderConsole(sample());
     expect(lines.every((line) => line.startsWith('[tax-season] '))).toBe(true);
-    expect(lines[0]).toBe('[tax-season] 2028 tax year: draft (11 of 16 fields confirmed)');
+    expect(lines[0]).toBe('[tax-season] 2028 tax year: draft (16 of 18 fields confirmed)');
     expect(lines).toContain('[tax-season]   rebates.primary  17820 -> 18533 (+4.0%)');
     expect(lines.at(-1)).toBe('[tax-season] report: scripts/tax-season/last-report.md');
   });
@@ -91,7 +92,7 @@ describe('renderReport', () => {
     });
     expect(text).toContain('# Tax-season scout report: 2028');
     expect(text).toContain('Date: 2027-02-20');
-    expect(text).toContain('Status: **draft** (11 of 16 fields confirmed)');
+    expect(text).toContain('Status: **draft** (16 of 18 fields confirmed)');
     expect(text).toContain('## Changes vs 2027');
     expect(text).toContain('| rebates.primary | 17820 | 18533 | +4.0% |');
     expect(text).toContain('## Carried forward');

@@ -1,0 +1,131 @@
+{
+  "taxYear": 2026,
+  "period": { "start": "2025-03-01", "end": "2026-02-28" },
+  "status": "verified",
+  "verifiedOn": "2027-01-01",
+  "sources": [
+    "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf",
+    "https://www.sars.gov.za/types-of-tax/unemployment-insurance-fund/",
+    "https://www.sars.gov.za/types-of-tax/personal-income-tax/tax-free-investments/",
+    "https://www.sars.gov.za/latest-news/tax-directives-enhancements-and-tax-implications-of-the-two-pot-retirement-system/",
+    "https://www.sars.gov.za/latest-news/tax-directives-legislative-changes-and-system-enhancements/",
+    "https://www.gov.za/sites/default/files/gcis_document/201409/32005290.pdf",
+    "https://www.sars.gov.za/wp-content/uploads/Docs/Budget/Budget2026/Budget-tax-guide-2026-online-version-for-printing.pdf",
+    "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/"
+  ],
+  "incomeTaxBrackets": {
+    "value": [
+      { "above": 0, "upTo": 237100, "base": 0, "rate": 0.18 },
+      { "above": 237100, "upTo": 370500, "base": 42678, "rate": 0.26 },
+      { "above": 370500, "upTo": 512800, "base": 77362, "rate": 0.31 },
+      { "above": 512800, "upTo": 673000, "base": 121475, "rate": 0.36 },
+      { "above": 673000, "upTo": 857900, "base": 179147, "rate": 0.39 },
+      { "above": 857900, "upTo": 1817000, "base": 251258, "rate": 0.41 },
+      { "above": 1817000, "upTo": null, "base": 644489, "rate": 0.45 }
+    ],
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "rebates": {
+    "value": { "primary": 17235, "secondary": 9444, "tertiary": 3145 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "thresholds": {
+    "value": { "under65": 95750, "age65to74": 148217, "age75plus": 165689 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "medicalCredits": {
+    "value": { "mainMember": 364, "firstDependant": 364, "additionalDependant": 246 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "uif": {
+    "value": { "employeeRate": 0.01, "monthlyEarningsCeiling": 17712 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/types-of-tax/unemployment-insurance-fund/"
+  },
+  "retirementDeduction": {
+    "value": { "rate": 0.275, "annualCap": 350000 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "tfsa": {
+    "value": { "annualLimit": 36000, "lifetimeLimit": 500000, "excessPenaltyRate": 0.4 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/types-of-tax/personal-income-tax/tax-free-investments/"
+  },
+  "retirementLumpSum": {
+    "value": [
+      { "above": 0, "upTo": 550000, "base": 0, "rate": 0 },
+      { "above": 550000, "upTo": 770000, "base": 0, "rate": 0.18 },
+      { "above": 770000, "upTo": 1155000, "base": 39600, "rate": 0.27 },
+      { "above": 1155000, "upTo": null, "base": 143550, "rate": 0.36 }
+    ],
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "withdrawalLumpSum": {
+    "value": [
+      { "above": 0, "upTo": 27500, "base": 0, "rate": 0 },
+      { "above": 27500, "upTo": 726000, "base": 0, "rate": 0.18 },
+      { "above": 726000, "upTo": 1089000, "base": 125730, "rate": 0.27 },
+      { "above": 1089000, "upTo": null, "base": 223740, "rate": 0.36 }
+    ],
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "twoPot": {
+    "value": { "savingsShare": 0.3333333333333333, "retirementShare": 0.6666666666666666, "minimumWithdrawal": 2000, "withdrawalsPerTaxYear": 1 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/latest-news/tax-directives-enhancements-and-tax-implications-of-the-two-pot-retirement-system/"
+  },
+  "annuitisationDeMinimis": {
+    "value": 247500,
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/latest-news/tax-directives-legislative-changes-and-system-enhancements/"
+  },
+  "livingAnnuityDrawdown": {
+    "value": { "minRate": 0.025, "maxRate": 0.175 },
+    "carriedForward": false,
+    "source": "https://www.gov.za/sites/default/files/gcis_document/201409/32005290.pdf"
+  },
+  "interestExemption": {
+    "value": { "under65": 23800, "age65plus": 34500 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "cgt": {
+    "value": { "annualExclusion": 40000, "inclusionRate": 0.4 },
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "dividendsWithholdingRate": {
+    "value": 0.2,
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/Docs/Budget/Budget2026/Budget-tax-guide-2026-online-version-for-printing.pdf"
+  },
+  "earliestRaRetirementAge": {
+    "value": 55,
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/"
+  },
+  "transferDuty": {
+    "value": [
+      { "above": 0, "upTo": 1210000, "base": 0, "rate": 0 },
+      { "above": 1210000, "upTo": 1663800, "base": 0, "rate": 0.03 },
+      { "above": 1663800, "upTo": 2329300, "base": 13614, "rate": 0.06 },
+      { "above": 2329300, "upTo": 2994800, "base": 53544, "rate": 0.08 },
+      { "above": 2994800, "upTo": 13310000, "base": 106784, "rate": 0.11 },
+      { "above": 13310000, "upTo": null, "base": 1241456, "rate": 0.13 }
+    ],
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  },
+  "provisionalTaxExemption": {
+    "value": 30000,
+    "carriedForward": false,
+    "source": "https://www.sars.gov.za/wp-content/uploads/20256/Budget-tax-guide-21-May-2025.pdf"
+  }
+}

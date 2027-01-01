@@ -9,7 +9,7 @@ import { provideTestData } from '../../testing/tax-data-fixtures';
 import { normaliseSpaces } from '../../testing/text';
 import { RetirePage } from './retire-page';
 
-// Pinned so the bundled 2027 file (status draft, checked 22 Oct 2026) is the year in use. The
+// Pinned so the bundled 2027 file (status verified, checked 1 Jan 2027) is the year in use. The
 // fixture UIF ceiling is fake, so money assertions use the bundled data, not provideTestData.
 const TODAY_PINNED = new Date(2026, 9, 22);
 
@@ -396,7 +396,7 @@ describe('RetirePage', () => {
   it('shows the tax year note and the method', async () => {
     const { root } = await render();
     const note = text(root.querySelector('.retire__note'));
-    expect(note).toContain('Based on tax year 2026/27, draft data checked 22 Oct 2026.');
+    expect(note).toContain('Based on tax year 2026/27, verified data checked 01 Jan 2027.');
     expect(note).toContain('not raised for inflation');
     expect(note).toContain('kept for this tab only');
   });

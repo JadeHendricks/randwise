@@ -149,6 +149,8 @@ export function validateTaxYearFile(
   check.numbers('cgt', { annualExclusion: 'money', inclusionRate: 'rate' });
   check.single('dividendsWithholdingRate', 'rate');
   check.single('earliestRaRetirementAge', 'count');
+  check.brackets('transferDuty');
+  check.single('provisionalTaxExemption', 'money');
 
   if (incomeTax && rebates && thresholds) {
     findThresholdProblems(incomeTax, rebates, thresholds).forEach(fail);

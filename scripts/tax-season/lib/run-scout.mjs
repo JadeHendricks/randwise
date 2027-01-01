@@ -2,7 +2,7 @@
 // Loaded after register-ts.mjs (or inside Vitest), which is why the .ts imports work.
 import { validateTaxYearFile } from '../../../src/app/core/data/tax-year.validator.ts';
 import { buildCandidate } from './build-candidate.mjs';
-import { extractAll } from './parse-sars.mjs';
+import { extractAll, sourceUrlsFor } from './parse-sars.mjs';
 import { registerNewYears } from './render-bundled-data.mjs';
 import { renderConsole, renderReport } from './report.mjs';
 
@@ -89,7 +89,8 @@ export async function runScout({ year, today, fs, fetchText, sources, paths, log
   };
 
   const pages = {};
-  const urls = Object.entries(sources.sars);
+  const sourceUrls = sourceUrlsFor(sources.sars, year);
+  const urls = Object.entries(sourceUrls);
   const settled = await Promise.allSettled(
     urls.map(([, url]) => Promise.resolve().then(() => fetchText(url))),
   );
@@ -105,7 +106,7 @@ export async function runScout({ year, today, fs, fetchText, sources, paths, log
     if (Object.keys(pages).length === 0) {
       throw new ScoutError('offline: none of the SARS pages could be fetched');
     }
-    const extraction = extractAll(pages, year, sources.sars);
+    const extraction = extractAll(pages, year, sourceUrls);
     notes = extraction.notes;
     candidate = buildCandidate({
       year,

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { validateTaxYearFile } from '../../../src/app/core/data/tax-year.validator.ts';
+import { sourceUrlsFor } from '../lib/parse-sars.mjs';
 import { PATHS } from '../lib/paths.mjs';
 import { ScoutError, runScout } from '../lib/run-scout.mjs';
 import { MEMORY_PATHS, createMemoryFs, fakeFetch, loadFixture } from './helpers.mjs';
@@ -18,7 +19,9 @@ const FIXTURES = {
   tfsa: 'sars-tfsa.html',
   retirementLumpSum: 'sars-lump-sum.html',
   interestAndDividends: 'sars-interest.html',
-  cgt: 'sars-cgt.html',
+  budgetGuide: 'budget-guide-2028.txt',
+  livingAnnuity: 'living-annuity-notice.txt',
+  transferDuty: 'sars-transfer-duty.html',
   dividendsTax: 'sars-dividends.html',
   twoPot: 'sars-two-pot.html',
   annuitisation: 'sars-annuitisation.html',
@@ -26,7 +29,7 @@ const FIXTURES = {
 
 function servedPages(overrides = {}) {
   const responses = {};
-  for (const [key, url] of Object.entries(sources.sars)) {
+  for (const [key, url] of Object.entries(sourceUrlsFor(sources.sars, 2028))) {
     responses[url] = overrides[key] ?? loadFixture(FIXTURES[key]);
   }
   return responses;
@@ -43,26 +46,29 @@ function setup({ files = {}, pages = servedPages() } = {}) {
   return { fs, fetchText, lines, warnings, run };
 }
 
+const guideUrl = sourceUrlsFor(sources.sars, 2028).budgetGuide;
+const noGuide = () => ({ ...servedPages(), [guideUrl]: new Error('answered 404') });
+
 const writtenFile = (fs) => JSON.parse(fs.files.get(MEMORY_PATHS.taxYearFile(2028)));
 
 describe('runScout end to end (fixtures, memory file system)', () => {
-  it('writes a draft 2028.json with the four unsourced fields carried and the rest confirmed', async () => {
+  it('writes a 2028.json with every field confirmed', async () => {
     const { fs, run, fetchText } = setup();
     const result = await run();
 
-    expect(result).toMatchObject({ year: 2028, status: 'draft', written: true, confirmed: 12 });
-    expect(result.carried).toEqual([
-      'retirementDeduction',
-      'livingAnnuityDrawdown',
-      'cgt',
-      'earliestRaRetirementAge',
-    ]);
+    expect(result).toMatchObject({
+      year: 2028,
+      status: 'verified-auto',
+      written: true,
+      confirmed: 18,
+    });
+    expect(result.carried).toEqual([]);
     expect(result.rejected).toEqual([]);
-    expect(fetchText.calls.sort()).toEqual(Object.values(sources.sars).sort());
+    expect(fetchText.calls.sort()).toEqual(Object.values(sourceUrlsFor(sources.sars, 2028)).sort());
 
     const file = writtenFile(fs);
     expect(validateTaxYearFile(file, '2028.json')).toMatchObject({ ok: true });
-    expect(file.status).toBe('draft');
+    expect(file.status).toBe('verified-auto');
     expect(file.verifiedOn).toBe(TODAY);
     expect(file.incomeTaxBrackets.value[1]).toEqual({
       above: 255000,
@@ -71,10 +77,8 @@ describe('runScout end to end (fixtures, memory file system)', () => {
       rate: 0.26,
     });
     expect(file.incomeTaxBrackets.carriedForward).toBe(false);
-    expect(file.retirementDeduction.carriedForward).toBe(true);
-    expect(file.retirementDeduction.source).toBe(
-      JSON.parse(previousText).retirementDeduction.source,
-    );
+    expect(file.retirementDeduction.value.annualCap).toBe(450000);
+    expect(file.retirementDeduction.source).toBe(guideUrl);
     expect(fs.files.get(MEMORY_PATHS.taxYearFile(2028)).endsWith('}\n')).toBe(true);
   });
 
@@ -92,21 +96,21 @@ describe('runScout end to end (fixtures, memory file system)', () => {
   });
 
   it('writes last-report.md with the diff and the carried-forward list, and prints a summary', async () => {
-    const { fs, run, lines } = setup();
+    const { fs, run, lines } = setup({ pages: noGuide() });
     await run();
     const report = fs.files.get(MEMORY_PATHS.report);
     expect(report).toContain('# Tax-season scout report: 2028');
     expect(report).toContain('## Changes vs 2027');
     expect(report).toContain('| rebates.primary | 17820 | 18400 | +3.3% |');
     expect(report).toContain(
-      '- Retirement fund contribution deduction (retirementDeduction): no HTML source',
+      '- Retirement fund contribution deduction (retirementDeduction): page not fetched',
     );
-    expect(lines[0]).toBe('[tax-season] 2028 tax year: draft (12 of 16 fields confirmed)');
+    expect(lines[0]).toBe('[tax-season] 2028 tax year: draft (15 of 18 fields confirmed)');
     expect(lines.at(-1)).toBe('[tax-season] report: scripts/tax-season/last-report.md');
   });
 
   it('skips a draft that was already checked today and fetches nothing', async () => {
-    const { run, fetchText } = setup();
+    const { run, fetchText } = setup({ pages: noGuide() });
     await run();
     const calls = fetchText.calls.length;
     const second = await run();
@@ -115,7 +119,7 @@ describe('runScout end to end (fixtures, memory file system)', () => {
   });
 
   it('re-scouts a draft from an earlier day and keeps a field a person confirmed', async () => {
-    const first = setup();
+    const first = setup({ pages: noGuide() });
     await first.run();
     const draft = writtenFile(first.fs);
     draft.verifiedOn = '2027-02-19';
@@ -124,7 +128,10 @@ describe('runScout end to end (fixtures, memory file system)', () => {
       carriedForward: false,
       source: draft.retirementDeduction.source,
     };
-    const second = setup({ files: { [MEMORY_PATHS.taxYearFile(2028)]: JSON.stringify(draft) } });
+    const second = setup({
+      pages: noGuide(),
+      files: { [MEMORY_PATHS.taxYearFile(2028)]: JSON.stringify(draft) },
+    });
     const result = await second.run();
 
     const file = writtenFile(second.fs);
@@ -132,7 +139,7 @@ describe('runScout end to end (fixtures, memory file system)', () => {
     expect(file.retirementDeduction.value.annualCap).toBe(450000);
     expect(file.retirementDeduction.carriedForward).toBe(false);
     expect(file.verifiedOn).toBe(TODAY);
-    expect(result.confirmed).toBe(13);
+    expect(result.confirmed).toBe(16);
   });
 
   it('refuses to overwrite a file that is not a draft', async () => {
@@ -150,7 +157,10 @@ describe('runScout end to end (fixtures, memory file system)', () => {
 
   it('throws "offline" when every page fails and writes nothing to the tax-years folder', async () => {
     const failing = Object.fromEntries(
-      Object.values(sources.sars).map((url) => [url, new Error('network down')]),
+      Object.values(sourceUrlsFor(sources.sars, 2028)).map((url) => [
+        url,
+        new Error('network down'),
+      ]),
     );
     const { fs, run } = setup({ pages: failing });
     await expect(run()).rejects.toThrow(/^offline/);
@@ -187,7 +197,7 @@ describe('runScout end to end (fixtures, memory file system)', () => {
     expect(file.medicalCredits.value).toEqual(JSON.parse(previousText).medicalCredits.value);
     expect(file.rebates.carriedForward).toBe(false);
     expect(result.carried).toContain('medicalCredits');
-    expect(result.confirmed).toBe(11);
+    expect(result.confirmed).toBe(17);
     const report = fs.files.get(MEMORY_PATHS.report);
     expect(report).toContain('page not fetched');
     expect(report).toContain('medicalCredits');
