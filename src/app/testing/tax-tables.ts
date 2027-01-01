@@ -11,6 +11,13 @@ export function shippedTaxTables2027(): TaxTables {
 }
 
 /** Engine tables from the fixture: real brackets and rebates, fake medical, UIF and retirement values. */
+/** The shipped 2027.json itself, validated. */
+export function shippedTaxYear2027() {
+  const result = validateTaxYearFile(taxYear2027, '2027.json');
+  if (!result.ok) throw new Error(`2027.json is invalid: ${result.errors.join('; ')}`);
+  return result.value;
+}
+
 export function fixtureTaxTables(): TaxTables {
   return toTaxTables(makeTaxYear(2027));
 }

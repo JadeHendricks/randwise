@@ -16,15 +16,17 @@ describe('ToolboxPage', () => {
 
   const text = (el: Element | null | undefined) => normaliseSpaces(el?.textContent);
 
-  it('shows four tiles linking to the four tools', async () => {
+  it('shows six tiles linking to the six tools', async () => {
     const root = await render();
     const tiles = Array.from(root.querySelectorAll('rw-bento-tile'));
-    expect(tiles.length).toBe(4);
+    expect(tiles.length).toBe(6);
     expect(tiles.map((tile) => tile.querySelector('a')?.getAttribute('href'))).toEqual([
       '/toolbox/emergency-fund',
       '/toolbox/home-loan',
       '/toolbox/two-pot-withdrawal',
       '/toolbox/tfsa-vs-taxable',
+      '/toolbox/debt',
+      '/toolbox/net-worth',
     ]);
     expect(tiles.map((tile) => text(tile.querySelector('h2')))).toEqual(
       TOOLBOX_TOOLS.map((tool) => tool.heading),

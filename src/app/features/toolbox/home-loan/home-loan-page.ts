@@ -3,7 +3,9 @@ import { RouterLink } from '@angular/router';
 
 import { formatShortDate } from '../../../core/data/format-date';
 import { RatesService } from '../../../core/data/rates.service';
-import { ReportModel } from '../../../core/pdf/report-model';
+import { ReportModel, rand as reportRand } from '../../../core/pdf/report-model';
+import { TaxYearService } from '../../../core/data/tax-year.service';
+import { upfrontCosts } from '../../../core/engine';
 import { AFFORDABILITY_SHARE, roundRand } from '../../../core/engine';
 import { HomeLoanWarning } from '../../../core/toolbox/estimate-home-loan';
 import {
@@ -196,13 +198,41 @@ export class HomeLoanPage {
     };
   });
 
+  private readonly taxYears = inject(TaxYearService);
+
+  /** Cash needed on top of the bond: duty, legal costs and the deposit. */
+  protected readonly upfront = computed(() => {
+    const estimate = this.store.homeLoanEstimate();
+    const table = this.taxYears.taxYear()?.transferDuty.value;
+    if (!estimate?.ok || !table) return null;
+    const { result } = estimate;
+    const inputs = this.inputs();
+    const price = inputs.mode === 'afford' ? result.maxPrice : result.purchasePrice;
+    const costs = upfrontCosts(Math.max(0, roundRand(price)), inputs.deposit, table);
+    const rows = [
+      { label: 'Transfer duty', amount: costs.transferDuty },
+      { label: 'Transfer attorney (estimate)', amount: costs.transferAttorney },
+      { label: 'Bond registration (estimate)', amount: costs.bondRegistration },
+      { label: 'Deposit', amount: costs.deposit },
+      { label: 'Cash needed up front', amount: costs.total },
+    ].map((row) => ({ ...row, amount: roundRand(row.amount) }));
+    return { price: formatRand(roundRand(price)), rows, formatted: rows.map((r) => ({ label: r.label, value: formatRand(r.amount) })) };
+  });
+
   // PDF export: formats this page's own result(), nothing is recomputed.
   protected readonly report = computed<ReportModel | null>(() => {
     const r = this.result();
     if (!r) return null;
     const inputs = this.inputs();
     const mode = MODE_OPTIONS.find((option) => option.value === inputs.mode);
-    return buildHomeLoanReport(inputs, r, mode?.label ?? inputs.mode);
+    const report = buildHomeLoanReport(inputs, r, mode?.label ?? inputs.mode);
+    const upfront = this.upfront();
+    if (!upfront) return report;
+    const section = {
+      heading: 'Buying costs',
+      rows: upfront.rows.map((row) => ({ label: row.label, value: reportRand(row.amount) })),
+    };
+    return { ...report, results: [...report.results, section] };
   });
 
   // Read out politely after each edit; empty while there is no result (the alert covers errors).

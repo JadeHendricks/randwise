@@ -33,4 +33,18 @@ export const TOOLBOX_TOOLS: readonly NavItem[] = [
     description: 'Compare a tax-free savings account with an ordinary investment account.',
     icon: 'scale',
   },
+  {
+    path: 'toolbox/debt',
+    label: 'Debt payoff',
+    heading: 'Debt payoff',
+    description: 'Compare ways to clear your debts and see when you will be free.',
+    icon: 'budget',
+  },
+  {
+    path: 'toolbox/net-worth',
+    label: 'Net worth',
+    heading: 'Net worth',
+    description: 'What you own minus what you owe.',
+    icon: 'pay',
+  },
 ];
