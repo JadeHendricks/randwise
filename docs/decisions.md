@@ -84,3 +84,9 @@
 - Living annuity drawdown is still checked against the data-file range by the Retirement estimate,
   which reports it; the slider is not narrowed.
 - The two-pot split of the opening RA balance in projections is still treated as vested.
+
+## New tools
+
+- Transfer attorney and bond registration costs are illustrative estimates in
+  `core/engine/home-costs.ts`, not tariffs. Get a quote before relying on them.
+- Debt interest is a twelfth of the yearly rate each month; account fees are not modelled.

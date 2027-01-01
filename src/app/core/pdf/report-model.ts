@@ -2,6 +2,8 @@ import { formatPercent, formatRand, formatRandWhole } from '../../shared/format/
 
 /** Which report this is. Doubles as the file name slug. */
 export type ReportId =
+  | 'debt'
+  | 'net-worth'
   | 'pay'
   | 'ra'
   | 'retire-at-55'

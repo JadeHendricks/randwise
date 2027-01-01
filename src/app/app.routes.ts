@@ -96,5 +96,18 @@ export const routes: Routes = [
         (m) => m.TfsaComparePage,
       ),
   },
+  {
+    path: 'toolbox/debt',
+    title: 'Debt payoff · Randwise',
+    data: { heading: 'Debt payoff' },
+    loadComponent: () => import('./features/toolbox/debt/debt-page').then((m) => m.DebtPage),
+  },
+  {
+    path: 'toolbox/net-worth',
+    title: 'Net worth · Randwise',
+    data: { heading: 'Net worth' },
+    loadComponent: () =>
+      import('./features/toolbox/net-worth/net-worth-page').then((m) => m.NetWorthPage),
+  },
   { path: '**', redirectTo: '' },
 ];

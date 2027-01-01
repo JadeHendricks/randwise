@@ -149,6 +149,21 @@
         <p class="tool__lead">{{ r.lead }}</p>
       </rw-card>
 
+      @if (upfront(); as costs) {
+        <rw-card class="tool__buying" padding="lg">
+          <h2 class="tool__buying-title">Buying a {{ costs.price }} home</h2>
+          <dl class="tool__upfront">
+            @for (row of costs.formatted; track row.label) {
+              <div class="tool__upfront-row">
+                <dt>{{ row.label }}</dt>
+                <dd class="tool__upfront-value">{{ row.value }}</dd>
+              </div>
+            }
+          </dl>
+          <p>Attorney and registration costs are rough estimates. Get a quote before you offer.</p>
+        </rw-card>
+      }
+
       <rw-download-pdf class="tool__download" [report]="report()" />
 
       <div class="tool__warnings" role="status">

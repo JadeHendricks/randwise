@@ -62,3 +62,9 @@
   credit and a provisional tax warning.
 - Two-pot starts from the profile's savings pot and says when a withdrawal is too large.
 - "Retire at 55" is now "Retirement" (the route is still `/retire`).
+
+## Task 10: new tools (done)
+
+- `/toolbox/debt`: avalanche and snowball from the profile's debts, with a PDF.
+- `/toolbox/net-worth`: what you own and owe, with a donut and a PDF.
+- Home loan shows transfer duty, estimated legal costs and the cash needed up front.

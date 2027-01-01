@@ -150,3 +150,26 @@
     gap: var(--rw-space-3);
   }
 }
+
+.tool__buying-title {
+  margin-block-end: var(--rw-space-3);
+  font-size: var(--rw-text-lg);
+}
+
+.tool__upfront {
+  display: grid;
+  gap: var(--rw-space-2);
+  margin: 0 0 var(--rw-space-3);
+}
+
+.tool__upfront-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rw-space-4);
+}
+
+.tool__upfront-value {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--rw-weight-bold);
+}

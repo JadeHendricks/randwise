@@ -214,6 +214,6 @@ describe('App accessibility structure', () => {
   it('every route has a unique heading', () => {
     const headings = ROUTES.map((route) => route.data?.['heading']);
     expect(new Set(headings).size).toBe(headings.length);
-    expect(ROUTES).toHaveLength(14);
+    expect(ROUTES).toHaveLength(16);
   });
 });

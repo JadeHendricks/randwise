@@ -2,12 +2,14 @@ import { NAV_ITEMS } from './nav-items';
 import { TOOLBOX_TOOLS } from './toolbox-tools';
 
 describe('TOOLBOX_TOOLS', () => {
-  it('lists the four tools in landing order', () => {
+  it('lists the six tools in landing order', () => {
     expect(TOOLBOX_TOOLS.map((tool) => tool.path)).toEqual([
       'toolbox/emergency-fund',
       'toolbox/home-loan',
       'toolbox/two-pot-withdrawal',
       'toolbox/tfsa-vs-taxable',
+      'toolbox/debt',
+      'toolbox/net-worth',
     ]);
   });
 

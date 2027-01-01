@@ -1,0 +1,33 @@
+.tool-simple {
+  display: grid;
+  gap: var(--rw-space-5);
+  max-width: 52rem;
+
+  &__title {
+    margin-block-end: var(--rw-space-3);
+    font-size: var(--rw-text-lg);
+  }
+
+  &__note {
+    margin-block-end: var(--rw-space-3);
+    font-size: var(--rw-text-sm);
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--rw-space-2);
+    margin-block-end: var(--rw-space-4);
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--rw-space-4);
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--rw-weight-bold);
+    text-align: end;
+  }
+}
