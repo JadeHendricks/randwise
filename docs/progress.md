@@ -41,3 +41,10 @@
 - `/start` is the guided setup; `/profile` edits any section.
 - Page edits are what-ifs: a bar says so and "Back to my figures" resets.
 - The Plan Builder is unchanged; Task 12 replaces it with the action plan.
+
+## Task 8: projection accuracy (done)
+
+- Yearly fees in RA, Retirement, Journey and TFSA vs taxable.
+- Tax brackets, rebates and medical credits rise with inflation in later years (profile setting).
+- Return scenarios 2 points either side: a band on the RA chart and a range on Retirement.
+- TFSA vs taxable shows today's rand and the penalty for over-contributing.

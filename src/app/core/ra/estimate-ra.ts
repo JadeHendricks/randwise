@@ -1,4 +1,14 @@
-import { type RaResult, type RaRules, type TaxTables, raCalculator, roundRand } from '../engine';
+import {
+  type RaProjection,
+  type RaResult,
+  type RaRules,
+  SCENARIO_SPREAD,
+  type TaxTables,
+  netOfFee,
+  raCalculator,
+  raProjection,
+  roundRand,
+} from '../engine';
 import type { RaInputs } from './ra-inputs';
 
 /** Things worth telling the user about, in plain words on the page. */
@@ -11,6 +21,8 @@ export interface RaEstimateOk {
   /** 0-100: the deduction used (existing plus this RA) against this year's s11F limit. */
   readonly usedPercent: number;
   readonly warnings: readonly RaWarning[];
+  /** The same plan with returns two points lower and higher. */
+  readonly scenarios: { readonly low: RaProjection; readonly high: RaProjection };
 }
 
 export interface RaEstimateFailed {
@@ -30,6 +42,7 @@ const GENERIC_FAILURE_MESSAGE =
  */
 export function estimateRa(inputs: RaInputs, tables: TaxTables, rules: RaRules): RaEstimate {
   let result: RaResult;
+  const annualReturn = netOfFee(inputs.returnPercent / 100, (inputs.annualFeePercent ?? 0) / 100);
   try {
     result = raCalculator(
       {
@@ -43,7 +56,7 @@ export function estimateRa(inputs: RaInputs, tables: TaxTables, rules: RaRules):
         contributionMonthly: inputs.contributionMonthly,
         escalation: inputs.escalationPercent / 100,
         startingBalance: inputs.startingBalance,
-        annualReturn: inputs.returnPercent / 100,
+        annualReturn,
         inflation: inputs.inflationPercent / 100,
         retirementAge: inputs.retirementAge,
       },
@@ -57,8 +70,21 @@ export function estimateRa(inputs: RaInputs, tables: TaxTables, rules: RaRules):
     throw error;
   }
 
+  const scenario = (shift: number) =>
+    raProjection(
+      {
+        monthlyContribution: inputs.contributionMonthly,
+        escalation: inputs.escalationPercent / 100,
+        startingBalance: inputs.startingBalance,
+        annualReturn: Math.min(1, Math.max(0, annualReturn + shift)),
+        inflation: inputs.inflationPercent / 100,
+        years: result.ages.years,
+      },
+      rules,
+    );
   return {
     ok: true,
+    scenarios: { low: scenario(-SCENARIO_SPREAD), high: scenario(SCENARIO_SPREAD) },
     result,
     usedPercent: usedPercent(result),
     warnings: warningsOf(result),

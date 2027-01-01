@@ -61,6 +61,15 @@
       (valueChange)="set('inflationPercent', $event)"
     />
     <rw-amount-field
+      label="Yearly fees"
+      suffix="%"
+      hint="Fund, platform and advice fees together."
+      [max]="5"
+      [step]="0.1"
+      [value]="inputs().annualFeePercent ?? 0"
+      (valueChange)="set('annualFeePercent', $event)"
+    />
+    <rw-amount-field
       label="Return before retirement per year"
       suffix="%"
       [min]="limits.returnPercent.min"
@@ -238,6 +247,12 @@
               <dd class="retire__fact-value">
                 <rw-money [value]="r.projectedNominal" size="sm" />
                 <span class="retire__fact-note">{{ r.projectedReal }} in today's money</span>
+              </dd>
+            </div>
+            <div class="retire__fact">
+              <dt class="retire__fact-label">If returns are 2 points lower or higher</dt>
+              <dd class="retire__fact-value">
+                <span class="retire__fact-note">{{ r.scenarioRange }}</span>
               </dd>
             </div>
             <div class="retire__fact">

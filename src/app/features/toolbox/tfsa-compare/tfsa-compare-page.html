@@ -65,6 +65,15 @@
     <div class="tool__block">
       <h3 class="tool__subtitle">What it earns</h3>
       <rw-amount-field
+        label="Yearly fees"
+        suffix="%"
+        hint="Fund, platform and advice fees together."
+        [max]="5"
+        [step]="0.1"
+        [value]="inputs().annualFeePercent ?? 0"
+        (valueChange)="set('annualFeePercent', $event)"
+      />
+      <rw-amount-field
         label="Return per year"
         suffix="%"
         [min]="limits.returnPercent.min"
@@ -137,6 +146,7 @@
           <rw-money [value]="r.figure" size="hero" />
         </p>
         <p class="tool__lead">{{ r.lead }}</p>
+        <p class="tool__lead">{{ r.todayText }}</p>
       </rw-card>
 
       <rw-download-pdf class="tool__download" [report]="report()" />

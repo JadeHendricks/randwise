@@ -34,6 +34,8 @@ const PLAN_KEYS: readonly (keyof RetirePlanFields)[] = [
   'startingBalance',
   'contributionMonthly',
   'escalationPercent',
+  'annualFeePercent',
+  'indexTax',
 ];
 
 /**

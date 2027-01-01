@@ -2,7 +2,7 @@ import type { TaxYearData } from '../data/tax-year.schema';
 import { MONTHS_PER_YEAR, assertAmount, assertWholeNumber, roundRand } from './money';
 import { raProjection, raRetirementAges, raTaxSaving, toRaRules } from './ra';
 import type { RaProjection, RaRetirementAges, RaRules, RaSalary } from './ra';
-import type { TaxTables } from './tax-tables';
+import { type TaxTables, indexTaxTables } from './tax-tables';
 import { tfsaContribution, toTfsaRules } from './tfsa';
 import type { TfsaRules } from './tfsa';
 
@@ -67,6 +67,8 @@ export interface JourneyInput {
   readonly inflation: number;
   readonly refundMode: RefundMode;
   readonly allowOverContribution: boolean;
+  /** Yearly rise in the tax tables' rand amounts for later years; 0 or absent keeps this year's. */
+  readonly taxIndexation?: number;
 }
 
 /** One tax year. Annual rands unless the name ends in Monthly; balances are at the year's end. */
@@ -191,7 +193,11 @@ export function journey(input: JourneyInput, tables: TaxTables, rules: JourneyRu
     };
     // Same payment raProjection uses for this year.
     const raMonthly = input.contributionMonthly * (1 + input.escalation) ** y;
-    const ts = raTaxSaving(salaryY, raMonthly, tables);
+    const ts = raTaxSaving(
+      salaryY,
+      raMonthly,
+      indexTaxTables(tables, y, input.taxIndexation ?? 0),
+    );
     const c = tfsaContribution({ desired: topUpAnnual + ts.saving, lifetimeUsed }, rules);
 
     const invested = input.allowOverContribution ? c.desired : c.allowed;

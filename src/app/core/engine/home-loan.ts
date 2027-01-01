@@ -1,4 +1,5 @@
 import { MONTHS_PER_YEAR, assertAmount, roundRand } from './money';
+import { monthlyRate } from './rates';
 
 /**
  * Home loan: the monthly instalment on a bond, how big a bond a salary supports, and the year-by-year
@@ -95,7 +96,7 @@ function assertTerms(annualRate: number, termYears: number): void {
 /** The annuity factor `(1 − (1 + r)^−n) / r`, or `n` at a rate of 0: what 1 rand a month pays off. */
 function annuityFactor(annualRate: number, termYears: number): number {
   const months = termYears * MONTHS_PER_YEAR;
-  const r = annualRate / MONTHS_PER_YEAR;
+  const r = monthlyRate(annualRate, 'nominal');
   return r === 0 ? months : (1 - (1 + r) ** -months) / r;
 }
 
@@ -115,7 +116,7 @@ export function loanForRepayment(repayment: number, annualRate: number, termYear
 
 /** Month-by-month balance summed into years. */
 function yearSchedule(loan: number, repayment: number, annualRate: number, termYears: number) {
-  const r = annualRate / MONTHS_PER_YEAR;
+  const r = monthlyRate(annualRate, 'nominal');
   const schedule: HomeLoanYear[] = [];
   let balance = loan;
   for (let year = 1; year <= termYears; year++) {

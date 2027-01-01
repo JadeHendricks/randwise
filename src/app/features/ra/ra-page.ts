@@ -150,6 +150,13 @@ export class RaPage {
         y: roundRand(year.nominal),
       })),
     };
+    const points = (series: typeof projection.series) =>
+      series.map((year) => ({ x: inputs.age + year.year, y: year.nominal }));
+    const band = {
+      name: 'Returns 2 points lower to higher',
+      low: points(estimate.scenarios.low.series),
+      high: points(estimate.scenarios.high.series),
+    };
     const paidInSeries: LineSeries = {
       name: "Paid in (with today's balance)",
       points: projection.series.map((year) => ({
@@ -208,6 +215,7 @@ export class RaPage {
       rows,
       balanceSeries,
       paidInSeries,
+      band,
       segments,
       twoPotNote: `New contributions go ${formatPercent(rules.savingsShare, 0)} to the savings pot and ${formatPercent(rules.retirementShare, 0)} to the retirement pot. Your balance today is treated as the vested pot and is not split (a simplification). You can take at most ${rules.withdrawalsPerTaxYear} ${rules.withdrawalsPerTaxYear === 1 ? 'withdrawal' : 'withdrawals'} a tax year from the savings pot, of at least ${formatRand(rules.minimumWithdrawal)}; this projection assumes you take none.`,
       sentence: `After ${ages.years} ${ages.years === 1 ? 'year' : 'years'} at ${formatPercent(inputs.returnPercent / 100, 2)} a year with ${formatPercent(inputs.inflationPercent / 100, 2)} inflation.`,

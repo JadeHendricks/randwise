@@ -136,6 +136,9 @@ function raPlanKeys(inputs: RaPlanFields): RaPlanFields {
     returnPercent: inputs.returnPercent,
     inflationPercent: inputs.inflationPercent,
     retirementAge: inputs.retirementAge,
+    ...(inputs.annualFeePercent === undefined
+      ? {}
+      : { annualFeePercent: inputs.annualFeePercent }),
   };
 }
 

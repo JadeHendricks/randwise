@@ -92,6 +92,15 @@
         (valueChange)="set('startingBalance', $event)"
       />
       <rw-amount-field
+        label="Yearly fees"
+        suffix="%"
+        hint="Fund, platform and advice fees together."
+        [max]="5"
+        [step]="0.1"
+        [value]="inputs().annualFeePercent ?? 0"
+        (valueChange)="set('annualFeePercent', $event)"
+      />
+      <rw-amount-field
         label="RA return per year"
         suffix="%"
         [min]="limits.returnPercent.min"

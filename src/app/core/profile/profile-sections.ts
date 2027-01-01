@@ -181,6 +181,20 @@ export const PROFILE_SECTIONS: readonly ProfileSectionSpec[] = [
           { value: 'adventurous', label: 'Adventurous' },
         ],
       },
+      {
+        kind: 'amount',
+        key: 'annualFeePercent',
+        label: 'Yearly investment fees',
+        hint: 'Fund, platform and advice fees together. Check your statements.',
+        max: 5,
+        step: 0.1,
+        unit: 'percent',
+      },
+      {
+        kind: 'toggle',
+        key: 'indexTax',
+        label: 'Assume tax brackets rise with inflation in projections',
+      },
     ],
   },
 ];

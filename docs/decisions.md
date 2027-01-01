@@ -53,3 +53,13 @@
 - `SalaryInputsStore.shared` is what other pages follow; `inputs` is what Pay shows.
 - The default retirement age in a profile is 65; the Retire page example stays at 55.
 - The what-if bar is deferred so the calculator stores stay out of the initial bundle.
+
+## Projection accuracy
+
+- Fees and bracket indexation are on once you have a profile (1% fees, indexation on). Example
+  figures before that have neither, so the hand-derived specs still describe them.
+- A fee is taken off the return as (1 + r)(1 - fee) - 1.
+- Lump sum tables, the retirement cap and UIF are not indexed.
+- The scenario band is on the RA chart; Retirement shows the range as text. Journey has no band.
+- Spec changes: two more inputs on RA and Retirement (the fee field) and one more legend entry on
+  the RA chart (the band).

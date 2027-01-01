@@ -4,6 +4,7 @@ import {
   type JourneyRules,
   type TaxTables,
   journey,
+  netOfFee,
   roundRand,
 } from '../engine';
 import type { JourneyInputs } from './journey-inputs';
@@ -44,6 +45,7 @@ export function estimateJourney(
   tables: TaxTables,
   rules: JourneyRules,
 ): JourneyEstimate {
+  const fee = (inputs.annualFeePercent ?? 0) / 100;
   const input: JourneyInput = {
     salary: {
       grossMonthly: inputs.grossMonthly,
@@ -60,8 +62,9 @@ export function estimateJourney(
     tfsaBalance: inputs.tfsaBalance,
     tfsaLifetimeUsed: inputs.tfsaLifetimeUsed,
     tfsaTopUpMonthly: inputs.tfsaTopUpMonthly,
-    raReturn: inputs.returnPercent / 100,
-    tfsaReturn: inputs.tfsaReturnPercent / 100,
+    raReturn: netOfFee(inputs.returnPercent / 100, fee),
+    tfsaReturn: netOfFee(inputs.tfsaReturnPercent / 100, fee),
+    taxIndexation: inputs.indexTax ? inputs.inflationPercent / 100 : 0,
     inflation: inputs.inflationPercent / 100,
     refundMode: inputs.refundMode,
     allowOverContribution: inputs.allowOverContribution,

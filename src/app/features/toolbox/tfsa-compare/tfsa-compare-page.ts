@@ -132,6 +132,11 @@ export class TfsaComparePage {
     const inputs = this.inputs();
     const rand = (value: number) => formatRand(roundRand(value));
     const years = yearsText(inputs.years);
+    const cpi = (this.rates.assumptions()?.inflation.valuePercent ?? 0) / 100;
+    const today = (value: number) => rand(value / (1 + cpi) ** inputs.years);
+    const penalty = rules
+      ? `Putting all of it into the TFSA anyway would cost a penalty of ${rand(result.overflowContributed * rules.penaltyRate)}.`
+      : '';
     const limitText = rules
       ? `${formatRandWhole(rules.annualLimit)} a year and ${formatRandWhole(rules.lifetimeLimit)} for life`
       : 'the yearly and lifetime limits';
@@ -192,7 +197,11 @@ export class TfsaComparePage {
       tfsaSeries,
       taxableSeries,
       rows,
-      warnings: warnings.map((warning) => warningText[warning]),
+      warnings: [
+        ...warnings.map((warning) => warningText[warning]),
+        ...(penalty && warnings.includes('capped') ? [penalty] : []),
+      ],
+      todayText: `In today's money the TFSA column ends at ${today(result.tfsaScenario.endValue)} and the taxable account at ${today(result.discretionary.endValue)}.`,
       limitText,
     };
   });

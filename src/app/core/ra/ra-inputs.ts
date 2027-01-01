@@ -16,6 +16,8 @@ export interface RaPlanFields {
   /** Effective yearly inflation, as a percent. */
   readonly inflationPercent: number;
   readonly retirementAge: number;
+  /** Yearly fees (fund, platform and advice), as a percent; absent means none. */
+  readonly annualFeePercent?: number;
 }
 
 /** Everything the RA calculator works from: the Salary figures plus the RA choices. */
@@ -79,6 +81,7 @@ export function sanitiseRaPlan(patch: Partial<RaPlanFields>, current: RaPlanFiel
       RA_LIMITS.inflationPercent,
     ),
     retirementAge: wholeOr(patch.retirementAge, current.retirementAge, RA_LIMITS.retirementAge),
+    ...optionalFee(patch.annualFeePercent, current.annualFeePercent),
   };
 }
 
@@ -100,6 +103,25 @@ export function sanitiseRaProfile(
       current.employerRetirementMonthly,
     ),
   };
+}
+
+export const FEE_LIMITS = { min: 0, max: 5 } as const;
+
+/** Leaves the fee out until one is set, so untouched figures stay as they were. */
+export function optionalFee(
+  value: number | undefined,
+  current: number | undefined,
+): { annualFeePercent?: number } {
+  if (value === undefined && current === undefined) return {};
+  return { annualFeePercent: percentOr(value, current ?? 0, FEE_LIMITS) };
+}
+
+export function optionalFlag(
+  value: unknown,
+  current: boolean | undefined,
+): { indexTax?: boolean } {
+  const next = typeof value === 'boolean' ? value : current;
+  return next === undefined ? {} : { indexTax: next };
 }
 
 export function amountOr(value: number | undefined, fallback: number): number {

@@ -3,7 +3,10 @@ import {
   type RetireIssue,
   type RetireResult,
   type RetireRules,
+  SCENARIO_SPREAD,
   type TaxTables,
+  netOfFee,
+  raProjection,
   retireIssues,
   retirePlan,
 } from '../engine';
@@ -25,6 +28,8 @@ export interface RetireEstimateOk {
   /** Full precision, straight from the engine. Round with `roundRand` only for display. */
   readonly result: RetireResult;
   readonly warnings: readonly RetireWarning[];
+  /** The balance at retirement, at the current contribution, if returns are lower or higher. */
+  readonly scenarios: { readonly low: number; readonly high: number };
 }
 
 export interface RetireEstimateFailed {
@@ -47,6 +52,7 @@ export function estimateRetire(
   tables: TaxTables,
   rules: RetireRules,
 ): RetireEstimate {
+  const fee = (inputs.annualFeePercent ?? 0) / 100;
   const input: RetireInput = {
     salary: {
       grossMonthly: inputs.grossMonthly,
@@ -58,8 +64,9 @@ export function estimateRetire(
     goalNetMonthlyToday: inputs.goalNetMonthly,
     retirementAge: inputs.retirementAge,
     inflation: inputs.inflationPercent / 100,
-    returnBeforeRetirement: inputs.returnPercent / 100,
-    returnInRetirement: inputs.retirementReturnPercent / 100,
+    returnBeforeRetirement: netOfFee(inputs.returnPercent / 100, fee),
+    returnInRetirement: netOfFee(inputs.retirementReturnPercent / 100, fee),
+    taxIndexation: inputs.indexTax ? inputs.inflationPercent / 100 : 0,
     drawdownRate: inputs.drawdownPercent / 100,
     takeLumpSum: inputs.takeLumpSum,
     startingBalance: inputs.startingBalance,
@@ -80,7 +87,24 @@ export function estimateRetire(
     throw error;
   }
 
-  return { ok: true, result, warnings: warningsOf(input, result) };
+  const balance = (shift: number) =>
+    raProjection(
+      {
+        monthlyContribution: input.monthlyContribution,
+        escalation: input.escalation,
+        startingBalance: input.startingBalance,
+        annualReturn: Math.min(1, Math.max(0, input.returnBeforeRetirement + shift)),
+        inflation: input.inflation,
+        years: result.years,
+      },
+      rules,
+    ).final.nominal;
+  return {
+    ok: true,
+    result,
+    warnings: warningsOf(input, result),
+    scenarios: { low: balance(-SCENARIO_SPREAD), high: balance(SCENARIO_SPREAD) },
+  };
 }
 
 function warningsOf(input: RetireInput, result: RetireResult): RetireWarning[] {

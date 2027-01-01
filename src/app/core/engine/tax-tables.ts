@@ -62,6 +62,31 @@ export interface TaxTables {
  * Builds engine tables from a tax-year file already accepted by `validateTaxYearFile` (not re-checked).
  * Copies every value so the tables never alias the file.
  */
+/**
+ * The tables a future year is likely to use if SARS raises them with inflation: rand amounts grow,
+ * rates do not. The retirement cap and UIF are left as they are, because they rarely move.
+ */
+export function indexTaxTables(tables: TaxTables, years: number, inflation: number): TaxTables {
+  if (years <= 0 || inflation <= 0) return tables;
+  const factor = (1 + inflation) ** years;
+  const scale = <T extends object>(values: T): T =>
+    Object.fromEntries(
+      Object.entries(values).map(([key, value]) => [key, (value as number) * factor]),
+    ) as T;
+  return {
+    ...tables,
+    brackets: tables.brackets.map(({ above, upTo, base, rate }) => ({
+      above: above * factor,
+      upTo: upTo === null ? null : upTo * factor,
+      base: base * factor,
+      rate,
+    })),
+    rebates: scale(tables.rebates),
+    thresholds: scale(tables.thresholds),
+    medicalCredits: scale(tables.medicalCredits),
+  };
+}
+
 export function toTaxTables(file: TaxYearData): TaxTables {
   const { primary, secondary, tertiary } = file.rebates.value;
   const { under65, age65to74, age75plus } = file.thresholds.value;

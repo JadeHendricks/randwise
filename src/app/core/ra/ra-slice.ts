@@ -29,6 +29,7 @@ const PLAN_KEYS: readonly (keyof RaPlanFields)[] = [
   'returnPercent',
   'inflationPercent',
   'retirementAge',
+  'annualFeePercent',
 ];
 
 /**
