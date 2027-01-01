@@ -109,11 +109,14 @@ describe('LineChart', () => {
   });
 
   it('extends the domain below zero for negative y and draws a zero line', async () => {
-    const el = await create({ name: 'S', points: pts(-100, 50, 100) }, { formatX: plain, formatY: plain });
-    expect(el.querySelector('.rw-line-chart__zero')).not.toBeNull();
-    const ticks = Array.from(el.querySelectorAll('.rw-line-chart__y-axis .rw-line-chart__tick')).map((t) =>
-      normaliseSpaces(t.textContent),
+    const el = await create(
+      { name: 'S', points: pts(-100, 50, 100) },
+      { formatX: plain, formatY: plain },
     );
+    expect(el.querySelector('.rw-line-chart__zero')).not.toBeNull();
+    const ticks = Array.from(
+      el.querySelectorAll('.rw-line-chart__y-axis .rw-line-chart__tick'),
+    ).map((t) => normaliseSpaces(t.textContent));
     expect(ticks[0]).toBe('100');
     expect(ticks[ticks.length - 1]).toBe('-100');
     expect(rowsOf(tables(el)[0])[0]).toEqual(['0', '-100']);
@@ -125,13 +128,16 @@ describe('LineChart', () => {
   });
 
   it('does not divide by zero for an all-zero series', async () => {
-    const el = await create({ name: 'S', points: pts(0, 0, 0) }, { formatX: plain, formatY: plain });
+    const el = await create(
+      { name: 'S', points: pts(0, 0, 0) },
+      { formatX: plain, formatY: plain },
+    );
     const d = primary(el)?.getAttribute('d') ?? '';
     expect(d).not.toContain('NaN');
     expect(d).not.toContain('Infinity');
-    const ticks = Array.from(el.querySelectorAll('.rw-line-chart__y-axis .rw-line-chart__tick')).map((t) =>
-      normaliseSpaces(t.textContent),
-    );
+    const ticks = Array.from(
+      el.querySelectorAll('.rw-line-chart__y-axis .rw-line-chart__tick'),
+    ).map((t) => normaliseSpaces(t.textContent));
     expect(ticks[0]).toBe('1');
     expect(ticks[ticks.length - 1]).toBe('0');
   });
@@ -152,9 +158,13 @@ describe('LineChart', () => {
     const el = await create(NET, { marker });
     expect(el.querySelector('.rw-line-chart__marker')).not.toBeNull();
     expect(el.querySelector('.rw-line-chart__guide')).not.toBeNull();
-    expect(normaliseSpaces(el.querySelector('.rw-line-chart__note')?.textContent)).toBe(marker.label);
+    expect(normaliseSpaces(el.querySelector('.rw-line-chart__note')?.textContent)).toBe(
+      marker.label,
+    );
     expect(ariaLabel(el)).toContain(marker.label);
-    expect(normaliseSpaces(el.querySelector('.rw-visually-hidden p')?.textContent)).toBe(marker.label);
+    expect(normaliseSpaces(el.querySelector('.rw-visually-hidden p')?.textContent)).toBe(
+      marker.label,
+    );
   });
 
   it('hides a marker outside the x domain', async () => {
@@ -176,7 +186,9 @@ describe('LineChart', () => {
 
   it('uses axis titles as table headings', async () => {
     const el = await create(NET, { xLabel: 'Gross per month', yLabel: 'Net per month' });
-    const heads = Array.from(tables(el)[0].querySelectorAll('th')).map((h) => normaliseSpaces(h.textContent));
+    const heads = Array.from(tables(el)[0].querySelectorAll('th')).map((h) =>
+      normaliseSpaces(h.textContent),
+    );
     expect(heads).toEqual(['Gross per month', 'Net per month']);
     expect(el.querySelector('.rw-line-chart__title--x')).not.toBeNull();
     expect(el.querySelector('.rw-line-chart__title--y')).not.toBeNull();
@@ -192,8 +204,8 @@ describe('LineChart', () => {
   it('uses the tick formatters for axis text only', async () => {
     const tick = (n: number) => `t${n}`;
     const ticks = (el: HTMLElement, axis: string) =>
-      Array.from(el.querySelectorAll(`.rw-line-chart__${axis}-axis .rw-line-chart__tick`)).map((t) =>
-        normaliseSpaces(t.textContent),
+      Array.from(el.querySelectorAll(`.rw-line-chart__${axis}-axis .rw-line-chart__tick`)).map(
+        (t) => normaliseSpaces(t.textContent),
       );
     const plainTicks = await create(NET);
     expect(ticks(plainTicks, 'x')[4]).toBe('R 30 000,00');

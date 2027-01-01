@@ -1,6 +1,6 @@
 @use 'mixins';
 
-// Molecule: data badge. A glass pill button that names the tax year and rates in
+// Molecule: data badge. A pill button that names the tax year and rates in
 // use, plus a disclosure panel with sources, carried-forward values and rates.
 .rw-data-badge {
   position: relative;
@@ -15,7 +15,7 @@
     min-height: 44px;
     padding: var(--rw-space-1) var(--rw-space-4);
     border-radius: var(--rw-radius-pill);
-    @include mixins.glass-surface;
+    @include mixins.card-surface;
     box-shadow: var(--rw-shadow-sm);
     color: var(--rw-color-text);
     font-size: var(--rw-text-sm);
@@ -29,6 +29,7 @@
     @include mixins.below(mobile) {
       width: 100%;
       border-radius: var(--rw-radius-sm);
+      font-size: var(--rw-text-xs);
     }
   }
 

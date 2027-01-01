@@ -3,61 +3,67 @@
 // Design tokens. Light is the default; dark overrides via the single
 // [data-theme='dark'] attribute selector on <html>.
 :root {
-  // Colour
-  --rw-color-bg-start: #e6f6ee;
-  --rw-color-bg-end: #cfe3d6;
-  --rw-color-surface-glass: rgb(255 255 255 / 55%);
-  --rw-color-surface-solid: #f4fbf7;
-  --rw-color-border-glass: rgb(255 255 255 / 70%);
-  --rw-color-border-strong: rgb(15 26 21 / 28%);
+  // Colour: neutral surfaces, one accent, status tones.
+  --rw-color-bg-start: #f5f6f8;
+  --rw-color-bg-end: #f5f6f8;
+  --rw-color-surface-card: #ffffff;
+  --rw-color-surface-solid: #ffffff;
+  --rw-color-border-card: #e3e6eb;
+  --rw-color-border-strong: rgb(17 24 39 / 20%);
   // Form-control boundaries need 3:1 (WCAG 1.4.11); border-strong is decorative.
-  --rw-color-border-control: #6b7a72;
-  --rw-color-text: #0f1a15;
-  --rw-color-text-muted: #435349;
-  --rw-color-accent: #0b6b49;
-  --rw-color-accent-soft: rgb(11 107 73 / 12%);
-  --rw-color-hero: #ffe45c;
-  --rw-color-hero-end: #ffd23a;
-  --rw-color-on-hero: #111;
-  --rw-color-ink: #0d0f0e;
-  --rw-color-on-ink: #fff;
-  --rw-color-card-dark: #10261d;
-  --rw-color-on-card-dark: #e8f6ef;
-  --rw-color-focus: #0d0f0e;
-  --rw-color-focus-on-hero: #111;
+  --rw-color-border-control: #737d8c;
+  --rw-color-text: #111827;
+  --rw-color-text-muted: #4b5565;
+  --rw-color-accent: #2450c8;
+  --rw-color-accent-soft: rgb(36 80 200 / 9%);
+  --rw-color-on-accent: #ffffff;
+  // The headline figure of a page sits on a quiet tint of the accent.
+  --rw-color-hero: #eef3ff;
+  --rw-color-hero-end: #e6edfd;
+  --rw-color-on-hero: #111827;
+  --rw-color-ink: #111827;
+  --rw-color-on-ink: #ffffff;
+  --rw-color-card-dark: #111827;
+  --rw-color-on-card-dark: #eef2f7;
+  --rw-color-focus: #1b3fa6;
+  --rw-color-focus-on-hero: #1b3fa6;
   --rw-color-glow: transparent;
-  --rw-color-track: rgb(15 26 21 / 18%);
-  --rw-scroll-shadow: rgb(15 26 21 / 24%);
+  --rw-color-track: rgb(17 24 39 / 14%);
+  --rw-scroll-shadow: rgb(17 24 39 / 20%);
 
   // Status colours are opaque so contrast can be measured exactly. Each tone
   // is a surface, the text on it and a border (>= 3:1 against both).
-  --rw-color-success-surface: #d7f3e3;
-  --rw-color-success-text: #0a5a3c;
-  --rw-color-success-border: #2f7d5b;
-  --rw-color-warning-surface: #fff1c2;
-  --rw-color-warning-text: #6b4a00;
-  --rw-color-warning-border: #8f6a00;
-  --rw-color-danger-surface: #fde2e1;
-  --rw-color-danger-text: #8a1c17;
-  --rw-color-danger-border: #b3403a;
+  // success = on track, warning = needs attention.
+  --rw-color-success-surface: #e4f5ec;
+  --rw-color-success-text: #0b5c3b;
+  --rw-color-success-border: #2c7f59;
+  --rw-color-warning-surface: #fdf1d6;
+  --rw-color-warning-text: #714800;
+  --rw-color-warning-border: #946200;
+  --rw-color-danger-surface: #fdeaea;
+  --rw-color-danger-text: #8f1d1d;
+  --rw-color-danger-border: #b83a3a;
+  --rw-color-info-surface: #e8effd;
+  --rw-color-info-text: #1b3f99;
+  --rw-color-info-border: #3f66c4;
 
-  // Chart series colours. Each measures >= 3:1 (WCAG 1.4.11) against the solid
-  // surface and both page-gradient ends. Grid and area are decorative.
-  --rw-chart-accent: #0b6b49;
-  --rw-chart-sun: #8f6a00;
-  --rw-chart-sky: #1d5fa8;
-  --rw-chart-rose: #b3403a;
+  // Chart series colours. Each measures >= 3:1 (WCAG 1.4.11) against the card
+  // surface and the page. Grid and area are decorative.
+  --rw-chart-accent: #2450c8;
+  --rw-chart-sun: #946200;
+  --rw-chart-sky: #0e7490;
+  --rw-chart-rose: #b83a3a;
   --rw-chart-violet: #6a3fb5;
-  --rw-chart-muted: #5b6b62;
-  --rw-chart-grid: rgb(15 26 21 / 14%);
-  --rw-chart-area: rgb(11 107 73 / 16%);
-  --rw-chart-area-secondary: rgb(91 107 98 / 20%);
+  --rw-chart-muted: #657082;
+  --rw-chart-grid: rgb(17 24 39 / 10%);
+  --rw-chart-area: rgb(36 80 200 / 12%);
+  --rw-chart-area-secondary: rgb(101 112 130 / 16%);
 
   // Radius
-  --rw-radius-sm: 12px;
-  --rw-radius-md: 20px;
-  --rw-radius-lg: 24px;
-  --rw-radius-xl: 32px;
+  --rw-radius-sm: 8px;
+  --rw-radius-md: 10px;
+  --rw-radius-lg: 14px;
+  --rw-radius-xl: 16px;
   --rw-radius-pill: 999px;
 
   // Spacing
@@ -70,10 +76,10 @@
   --rw-space-7: 48px;
   --rw-space-8: 64px;
 
-  // Shadow
-  --rw-shadow-sm: 0 1px 2px rgb(15 26 21 / 8%);
-  --rw-shadow-md: 0 12px 32px rgb(15 60 40 / 12%);
-  --rw-shadow-glow: 0 12px 32px rgb(15 60 40 / 12%);
+  // Shadow: light theme lifts cards with a soft shadow; dark relies on borders.
+  --rw-shadow-sm: 0 1px 2px rgb(17 24 39 / 6%);
+  --rw-shadow-md: 0 1px 2px rgb(17 24 39 / 5%), 0 4px 16px rgb(17 24 39 / 6%);
+  --rw-shadow-glow: 0 2px 4px rgb(17 24 39 / 6%), 0 10px 24px rgb(17 24 39 / 9%);
 
   // Type
   --rw-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
@@ -81,14 +87,14 @@
   --rw-text-xs: 0.75rem;
   --rw-text-sm: 0.875rem;
   --rw-text-md: 1rem;
-  --rw-text-lg: 1.25rem;
-  --rw-text-xl: 1.75rem;
-  --rw-text-2xl: 2.25rem;
-  --rw-text-display: clamp(2.5rem, 5vw, 4.5rem);
+  --rw-text-lg: 1.125rem;
+  --rw-text-xl: 1.5rem;
+  --rw-text-2xl: 2rem;
+  --rw-text-display: clamp(2.5rem, 5vw, 4rem);
   --rw-weight-regular: 400;
   --rw-weight-medium: 500;
   --rw-weight-bold: 700;
-  --rw-line-tight: 1.1;
+  --rw-line-tight: 1.15;
   --rw-line-base: 1.5;
 
   // Motion
@@ -96,7 +102,6 @@
   --rw-duration-base: 240ms;
   --rw-duration-slow: 600ms;
   --rw-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --rw-blur: 18px;
 
   // Layout
   --rw-rail-width: 96px;
@@ -104,54 +109,57 @@
   --rw-tap-target-min: 44px;
 }
 
-// Dark theme: neutral charcoal (near-black) with a restrained slate/steel-blue
-// accent for a professional finance look. The yellow hero stays as the brand
-// signal. Contrast of text/border/status/chart tokens is kept at WCAG AA
-// against the charcoal surfaces.
+// Dark theme: designed on its own, not inverted. Layers get lighter as they rise
+// and borders do the work shadows do in light.
 [data-theme='dark'] {
-  --rw-color-bg-start: #0b0d10;
-  --rw-color-bg-end: #141821;
-  --rw-color-surface-glass: rgb(30 35 44 / 60%);
-  --rw-color-surface-solid: #1a1f29;
-  --rw-color-border-glass: rgb(226 232 240 / 14%);
-  --rw-color-border-strong: rgb(226 232 240 / 34%);
-  --rw-color-border-control: #7a8595;
-  --rw-color-text: #eceff4;
-  --rw-color-text-muted: #a8b2c1;
-  --rw-color-accent: #7aa2d8;
-  --rw-color-accent-soft: rgb(122 162 216 / 16%);
-  --rw-color-hero: #ffe45c;
-  --rw-color-hero-end: #ffd23a;
-  --rw-color-on-hero: #111;
-  --rw-color-ink: #e9edf4;
-  --rw-color-on-ink: #0b0d10;
-  --rw-color-card-dark: #0d1014;
-  --rw-color-on-card-dark: #eceff4;
-  --rw-color-focus: #a9c6ef;
+  --rw-color-bg-start: #0d1015;
+  --rw-color-bg-end: #0d1015;
+  --rw-color-surface-card: #151a22;
+  --rw-color-surface-solid: #151a22;
+  --rw-color-border-card: #29303c;
+  --rw-color-border-strong: rgb(226 232 240 / 26%);
+  --rw-color-border-control: #717c8e;
+  --rw-color-text: #e8ebf0;
+  --rw-color-text-muted: #9fa9b8;
+  --rw-color-accent: #86aaf5;
+  --rw-color-accent-soft: rgb(134 170 245 / 14%);
+  --rw-color-on-accent: #0b1220;
+  --rw-color-hero: #172138;
+  --rw-color-hero-end: #19243d;
+  --rw-color-on-hero: #eef2fa;
+  --rw-color-ink: #e8ebf0;
+  --rw-color-on-ink: #0d1015;
+  --rw-color-card-dark: #1c222d;
+  --rw-color-on-card-dark: #e8ebf0;
+  --rw-color-focus: #b5cbfa;
+  --rw-color-focus-on-hero: #b5cbfa;
   --rw-color-glow: transparent;
-  --rw-color-track: rgb(226 232 240 / 18%);
+  --rw-color-track: rgb(226 232 240 / 16%);
   --rw-scroll-shadow: rgb(0 0 0 / 60%);
-  --rw-color-success-surface: #14301f;
-  --rw-color-success-text: #9fe3bd;
-  --rw-color-success-border: #3a9b6c;
-  --rw-color-warning-surface: #362a0c;
-  --rw-color-warning-text: #f3d079;
-  --rw-color-warning-border: #ad8526;
-  --rw-color-danger-surface: #3a1613;
-  --rw-color-danger-text: #f7b3ad;
-  --rw-color-danger-border: #cf5c54;
-  --rw-chart-accent: #7aa2d8;
-  --rw-chart-sun: #f3d079;
-  --rw-chart-sky: #78c2e8;
-  --rw-chart-rose: #f29089;
-  --rw-chart-violet: #b79cff;
-  --rw-chart-muted: #9aa5b4;
-  --rw-chart-grid: rgb(226 232 240 / 14%);
-  --rw-chart-area: rgb(122 162 216 / 20%);
-  --rw-chart-area-secondary: rgb(154 165 180 / 16%);
-  --rw-shadow-sm: 0 1px 2px rgb(0 0 0 / 45%);
-  --rw-shadow-md: 0 14px 34px rgb(0 0 0 / 50%);
-  --rw-shadow-glow: 0 14px 34px rgb(0 0 0 / 50%);
+  --rw-color-success-surface: #12291d;
+  --rw-color-success-text: #96dcb5;
+  --rw-color-success-border: #3a9468;
+  --rw-color-warning-surface: #2d240d;
+  --rw-color-warning-text: #efcd7c;
+  --rw-color-warning-border: #a37f27;
+  --rw-color-danger-surface: #321617;
+  --rw-color-danger-text: #f5b1ae;
+  --rw-color-danger-border: #c75a58;
+  --rw-color-info-surface: #152244;
+  --rw-color-info-text: #b5cbfa;
+  --rw-color-info-border: #5b7fd6;
+  --rw-chart-accent: #86aaf5;
+  --rw-chart-sun: #efcd7c;
+  --rw-chart-sky: #6fc6dd;
+  --rw-chart-rose: #ee8f8b;
+  --rw-chart-violet: #b9a0fa;
+  --rw-chart-muted: #929daf;
+  --rw-chart-grid: rgb(226 232 240 / 10%);
+  --rw-chart-area: rgb(134 170 245 / 18%);
+  --rw-chart-area-secondary: rgb(146 157 175 / 16%);
+  --rw-shadow-sm: none;
+  --rw-shadow-md: none;
+  --rw-shadow-glow: 0 10px 24px rgb(0 0 0 / 40%);
 }
 
 @include mixins.reduced-motion {

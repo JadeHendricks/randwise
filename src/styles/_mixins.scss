@@ -47,17 +47,11 @@ $breakpoints: (
   }
 }
 
-// Solid fallback first, frosted glass where backdrop-filter is supported.
-@mixin glass-surface {
-  background: var(--rw-color-surface-solid);
-  border: 1px solid var(--rw-color-border-glass);
+// A clean card: solid surface, hairline border, soft lift.
+@mixin card-surface {
+  background: var(--rw-color-surface-card);
+  border: 1px solid var(--rw-color-border-card);
   box-shadow: var(--rw-shadow-md);
-
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    background: var(--rw-color-surface-glass);
-    -webkit-backdrop-filter: blur(var(--rw-blur)) saturate(140%);
-    backdrop-filter: blur(var(--rw-blur)) saturate(140%);
-  }
 }
 
 // Use inside a `&:focus-visible` rule.

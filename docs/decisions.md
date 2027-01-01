@@ -38,3 +38,9 @@
 - The earliest RA age rests on one sentence on the SARS lump sum page. The Budget guide does not state it.
 - The SARS CGT page is no longer fetched; the guide gives both CGT figures.
 - For Task 9: the guide's s6B wording matches the formulas in the plan.
+
+## Design
+
+- The page headline card keeps the `hero` tokens, now a quiet blue tint in place of yellow.
+- Dark mode uses borders and lighter layers; card shadows are off.
+- Glass and blur are gone; `--rw-color-surface-card` replaces the glass token.

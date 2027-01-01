@@ -9,6 +9,8 @@ export interface NavItem {
   readonly heading: string;
   readonly description: string;
   readonly icon: IconName;
+  /** Heading the rail shows above the first item of each group. */
+  readonly group?: 'Home' | 'Plan' | 'Tools';
 }
 
 /** Single source for the rail, the route titles and the dashboard tiles. */
@@ -19,6 +21,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Dashboard',
     description: 'Your money at a glance.',
     icon: 'dashboard',
+    group: 'Home',
   },
   {
     path: 'pay',
@@ -26,6 +29,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Pay',
     description: 'See what lands in your account after tax.',
     icon: 'pay',
+    group: 'Home',
   },
   {
     path: 'ra',
@@ -33,6 +37,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Retirement annuity',
     description: 'Explore retirement annuity contributions.',
     icon: 'ra',
+    group: 'Plan',
   },
   {
     path: 'retire',
@@ -40,6 +45,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Retire at 55',
     description: 'Check what an early retirement could look like.',
     icon: 'retire',
+    group: 'Plan',
   },
   {
     path: 'budget',
@@ -47,6 +53,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Budget',
     description: 'Plan where each rand goes every month.',
     icon: 'budget',
+    group: 'Plan',
   },
   {
     path: 'journey',
@@ -54,6 +61,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Journey',
     description: 'Follow your progress step by step.',
     icon: 'journey',
+    group: 'Plan',
   },
   {
     path: 'plan',
@@ -61,6 +69,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Plan',
     description: 'Answer a few questions and get a step-by-step plan.',
     icon: 'plan',
+    group: 'Plan',
   },
   {
     path: 'toolbox',
@@ -68,6 +77,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     heading: 'Toolbox',
     description: 'Small calculators: emergency fund, home loan, two-pot and TFSA.',
     icon: 'toolbox',
+    group: 'Tools',
   },
 ];
 
