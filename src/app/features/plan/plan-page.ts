@@ -56,7 +56,7 @@ const CATEGORY = {
                 <h3>{{ product.name }}</h3>
                 <p>{{ product.category }} · {{ product.provider }}</p>
                 <p class="tool-simple__note">{{ product.feeNote }} {{ product.cost }}</p>
-                <a [href]="product.source" target="_blank" rel="noopener noreferrer">
+                <a class="tool-simple__link" [href]="product.source" target="_blank" rel="noopener noreferrer">
                   {{ product.provider }} source
                 </a>
               </li>

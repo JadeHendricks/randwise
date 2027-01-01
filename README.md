@@ -5,18 +5,18 @@ A South African personal-finance planner. Frontend-only, runs locally, figures a
 
 ## What Randwise is
 
-Randwise helps salaried South Africans plan their money in rand (ZAR). You enter what you earn and
-it works out the SA tax side of things: your PAYE and net pay, how much you can put into a retirement
-annuity tax-free, what it takes to retire at 55, a monthly budget, a year-by-year journey that puts
-your RA tax refund into a tax-free savings account, a guided plan builder, and a toolbox of smaller
-calculators.
+Randwise is a personal financial advisor for salaried South Africans, in rand. You set up one profile
+of your income, deductions, savings, debts, home and goals. It works out your tax, ranks what to do
+next with the rand each step is worth, scores your financial health, and gives you calculators for
+pay, retirement, budgeting, debt, net worth and home buying that all start from your own figures.
 
-It runs entirely in your browser. There is no account, no backend and no database. **Your figures are
-kept in the tab’s `sessionStorage`**: they survive a page refresh and are gone when you close the tab.
-The theme choice is kept the same way. **Clear my data** in the footer removes both at once. To keep
-a copy of any result, use the **Download PDF** button on that page.
+It runs on your own machine. There is no account and no database. **Your figures are kept in the
+tab's `sessionStorage`**: they survive a page refresh and are gone when you close the tab. The theme
+choice is kept the same way. **Clear my data** in the footer removes both at once. To keep a copy of
+any result, use the **Download PDF** button on that page.
 
-Every figure is an estimate. Randwise is not financial advice — see
+Every figure is an estimate. The suggestions are general rules applied to your numbers, and Randwise
+is not a licensed financial adviser. See
 [Known limitations](#known-limitations--not-verified) before relying on a number.
 
 ## Quickstart
@@ -58,30 +58,20 @@ and "Back to my figures" removes it. Until you have a profile, the pages show ex
 
 ## The calculators
 
-One line each; follow the link for the SA rules and the detail. Every calculator reads the shared
-tax-year data, shows the tax-year badge and status in the header, and can send its figures to the
-others. The header badge notes that figures are verified per tax year and that some values may be
-**carried forward / draft** when SARS has not published them yet (see
-[the statuses table](#statuses-verified-verified-auto-draft)).
+Every page reads the shared tax-year data and shows its status in the header.
 
-- **Pay** (`/pay`) — net pay from a gross or take-home amount, using PAYE from the income-tax
-  brackets, age rebates, the s6A medical-aid credit and employee UIF. See
-  [Pay page and charts](#pay-page-and-charts).
-- **RA** (`/ra`) — retirement-annuity projection: your s11F tax-deductible room, the tax a
-  contribution saves, and the two-pot split. See [RA calculator and handoff](#ra-calculator-and-handoff).
-- **Retirement** (`/retire`) — the monthly contribution to retire on a target income, a
-  living-annuity drawdown and the one-third lump sum, with its tax. See [Retirement](#retire-at-55).
-- **Budget** (`/budget`) — a 50/30/20-style spending plan from take-home pay, with RA headroom, TFSA
-  limit and emergency-fund checks. See [Budget](#budget).
-- **Journey** (`/journey`) — an RA contribution and its tax refund invested in a TFSA, year by year,
-  to retirement. See [Journey](#journey).
-- **Plan Builder** (`/plan`) — a short wizard that turns your age, income and goal into an ordered
-  plan and opens each step in the right calculator. See [Plan Builder](#plan-builder).
-- **Toolbox** (`/toolbox`) — emergency fund, home loan, two-pot withdrawal and TFSA-vs-taxable, each
-  its own tool. See [Toolbox](#toolbox).
-- **Dashboard** (`/`) — a quick view of your current take-home, RA, Retirement, Budget and Journey.
-- **PDF export** — every calculator and plan can download its result as a PDF whose footer repeats the
-  tax year, its status and the "Estimates only, not financial advice" disclaimer.
+- **Dashboard** (`/`): with a profile, this month's money, the health score, the next three actions,
+  net worth, goals and coming tax dates. Without one, example tiles and a link to the setup.
+- **Action plan** (`/plan`): every recommendation, and what each provider's fee would cost you.
+- **Profile** (`/profile`) and **setup** (`/start`).
+- **Pay** (`/pay`): net pay, and your full tax year (bonus, other income, s6B, provisional tax).
+- **RA** (`/ra`): deduction room, tax saved and a projection with a range of returns.
+- **Retirement** (`/retire`): the contribution needed for the income you want.
+- **Budget** (`/budget`) and **Journey** (`/journey`).
+- **Toolbox** (`/toolbox`): emergency fund, home loan with buying costs, two-pot withdrawal, TFSA vs
+  taxable, debt payoff and net worth.
+- **PDF export**: results download as a PDF that repeats the tax year, its status and the
+  "Estimates only, not financial advice" line.
 
 ## Known limitations / not verified
 
@@ -104,9 +94,12 @@ independently reconfirmed. Read this before relying on an output.
 - **Single lifetime lump sum.** The retirement lump-sum table is cumulative over a lifetime, so
   Retirement assumes the one-third lump sum is your only retirement/withdrawal lump sum; earlier
   ones would raise the tax.
-- **Drawdown / this-year tax tables in retirement.** Future income is taxed with the current year's
-  tables (not inflated), so tax in later years is overstated and the capital needed is on the high
-  side. The two-pot one-third rule is applied to the whole RA value as a simplification.
+- **Future tax tables are assumed.** With a profile, later years' brackets, rebates and medical
+  credits rise with inflation (you can switch that off). Lump sum tables and the retirement cap do
+  not. The two-pot one-third rule is applied to the whole RA value as a simplification.
+- **Fees.** Projections take your yearly fee off the return once you have a profile; example figures
+  have no fees.
+- **Buying costs.** Transfer attorney and bond registration costs are estimates, not tariffs.
 
 **Not checked against the real world (important).** The engine values are unit-tested against
 hand-derived figures, but they have **not** been checked against an official SARS calculator or a
@@ -227,11 +220,11 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - Example defaults: R30 000 gross a month, age 35, no medical aid, no retirement or other deductions. That gives PAYE R4 681,00, UIF R177,12 and net pay R25 141,88 a month on the bundled 2026/27 data. These show as an example until you change something; Reset returns to them.
 - Medical members map straight to the engine: 0 is none, 1 is the main member, 2 adds the first dependant and each further member adds one additional dependant. On the shipped data that is a monthly credit of R376, R752, then R1 006 for 3. The credit is non-refundable and cannot push PAYE below zero.
 - `SalaryInputsStore` (`core/salary`) holds the inputs as signals in memory. `SalaryEstimator` turns them into a payslip, breakdown and chart curve with the engine, or reports that there is no tax data or the figures could not be worked out. The Pay page and the dashboard card read the same estimator, so they always agree. Components only bind its outputs; the maths stays in the engine.
-- Dashboard: the yellow hero card shows the same net pay, labelled "Example take-home pay" until you edit the inputs and "Your take-home pay" afterwards, with a dot matrix of the gross split and a link to the Pay page. Without tax data it shows text instead of a figure.
+- Dashboard: the headline card shows the same net pay, labelled "Example take-home pay" until you edit the inputs and "Your take-home pay" afterwards, with a dot matrix of the gross split and a link to the Pay page. Without tax data it shows text instead of a figure.
 - Chart atoms live in `shared/atoms` and are plain SVG with no chart library: `rw-breakdown-bar`, `rw-ring-gauge`, `rw-line-chart` and `rw-dot-matrix`. Each draws an `svg` with `role="img"` and a full `aria-label`, and sits beside a visually hidden data table with the same numbers. Negative, NaN and infinite values are clamped to 0 and positive values always stay visible. Colours come from the `--rw-chart-*` tokens (at least 3:1 against the surface in both themes) and animations switch off with reduced motion.
 - Kept for the tab’s session: a reload restores your inputs.
 
-## RA calculator and handoff
+## RA calculator
 
 - The RA page (`/ra`) projects a retirement annuity: tax-deductible room this year, the tax saving from a monthly contribution, and the balance at retirement in future and today's money, with a growth chart, a two-pot split and a year-by-year table. It starts from an example (R2 000 a month, rising 5% a year, retiring at 55) until you change something.
 - Engine: `core/engine/ra.ts` is pure TypeScript. Rates are effective annual rates, converted to a monthly rate with `(1 + R)^(1/12) - 1`. Contributions are paid at the end of each month and rise once a year. Today's money is nominal / (1 + inflation)^t.
@@ -240,9 +233,6 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - Retirement age runs from 55 to 80. Below 55 the projection stops at 55 and a warning shows; at or past the chosen age it shows today's balance.
 - Two-pot: new contributions are split between the savings and retirement pots using the shares in the tax-year file. Your opening balance is treated as the vested pot and is not split, which is a simplification. No withdrawals are modelled.
 - Assumptions come from the rates data: inflation is CPI, the return is CPI plus 5 percentage points, and "Use cash return" switches to the repo rate. If rates are unavailable both start at 0.
-- `PlanContextStore` (`core/plan`) is where calculators share figures. Its profile wraps the Salary inputs and estimate and stays live. A "Send to" handoff carries the Salary figures, with their source, to the RA page, which shows a "From Salary" chip and an Undo button that restores your earlier RA figures. Outputs (RA headroom and tax saving) feed the dashboard.
-- `rw-send-to` appears on the Pay, RA, Retirement, Budget and Journey results. Every target works (Retirement annuity, Retirement, Budget and Journey), and each page leaves itself out. The component can still show a target without a route as "Coming soon", but none of the shipped targets does.
-- Dashboard: the RA tile reads the store and is labelled "Illustrative RA" until you change or send figures, then "Your RA". It is plain text, so the dashboard still has one money figure.
 - Kept for the tab’s session: a reload restores the sent figures and RA edits. Estimates only.
 
 ## Retirement
@@ -257,8 +247,6 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - One-third lump sum: up to one third of the RA can be taken as cash and the rest buys an annuity. The lump sum is taxed on the retirement lump sum table from the tax-year file. That table is cumulative over a lifetime, so the page assumes this is your only retirement or withdrawal lump sum; earlier ones would raise the tax. If the whole value is at or below the de minimis amount (R360 000), a note says you may be allowed to take it all as cash, but the plan still assumes a living annuity.
 - Two-pot: the one-third rule is applied to the whole RA value, which is a simplification of the two-pot rules.
 - Defaults come from the rates data: inflation is CPI, the return before retirement is CPI plus 5 percentage points, and the return in retirement is CPI plus 3 percentage points. If rates are unavailable they start at 0. Retirement age runs from 55 to 80; the field reaches 40 so the "before 55" message can show.
-- Handoffs: Pay can send the Salary figures to Retirement ("From Salary"). RA sends its contribution, yearly increase, balance, returns and retirement age ("From RA"). Retirement sends the solved contribution (to the cent) and the same plan figures to RA ("From Retirement"). Each send shows a chip with Undo that restores the earlier figures. Sending from Salary to RA is unchanged.
-- Dashboard: the Retirement tile reads the store and is labelled "Illustrative plan" until you change or send figures, then "Your plan". It shows the contribution needed and "On track" as plain text, so the dashboard still has one money figure.
 - Estimates only.
 
 ## Budget
@@ -272,7 +260,6 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - RA check: the RA line is paid from take-home on top of any payroll contributions, so it is measured against your remaining s11F room (`raHeadroom`). The part above the room gets no deduction. The yearly tax saving (from `raTaxSaving`) comes back as a refund when you are assessed.
 - TFSA check: the line times 12 is measured against the yearly limit (R46 000) and the lifetime limit (R500 000, less the "TFSA contributions made so far" input, which counts contributions, not growth). SARS taxes the excess at 40%. The tax is charged once, on the larger excess, so a rand is never penalised twice.
 - Emergency fund: the target is the months you choose (1 to 12, default 3) times your needs. The page shows progress and how many months until you reach it at the current line.
-- Send to: the Budget sends its income and RA line to RA and Retirement, and its RA line, TFSA line, TFSA contributions so far and a note about the budget to the Journey. A chip with Undo shows when figures arrive from another page.
 - Estimates only.
 
 ## Journey
@@ -285,30 +272,25 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - Milestones: today, the first year the RA uses all the deduction room, the first year the TFSA reaches its yearly limit, the year the lifetime limit is reached, and retirement. They show as an ordered timeline, and the year table sits in a collapsed `details` element.
 - Simplifications: every year is taxed with this year's tax tables, which are not raised for inflation, so with income growth later tax savings are on the high side. Payroll retirement contributions rise with income. An RA excess above the deduction room is reported each year but not carried forward to later years. The RA opening balance is not split into the two pots.
 - Inputs added for the TFSA: its opening balance, "TFSA contributions made so far" and its own return. Defaults come from the rates data: inflation and income growth are CPI, and both returns are CPI plus 5 percentage points (0 without rates). The retirement age runs from 55 to 80; the field reaches 40 so the "before 55" message can show.
-- Handoffs: Journey sends the salary side and the RA plan to RA and Retirement, and its RA and TFSA amounts to the Budget. A Budget send adds a note about the budget that is shown but not used in the maths.
-- Dashboard: the Budget and Journey tiles read the store, are labelled "Illustrative" until you change or send figures, then "Your budget" and "Your journey", and are plain text, so the dashboard still has one money figure.
 - Estimates only.
 
-## Plan Builder
+## The advisor
 
-- The Plan Builder (`/plan`) is a short wizard. It asks your age, income (gross or take-home, per month or per year) and a goal: retire early, pay less tax, build tax-free savings, build an emergency fund or plan for a home. It then asks only what that goal needs, up to 6 questions: how much you can put away each month (a suggested amount is used if you skip it), your risk comfort, and goal details such as retirement age and income, a TFSA target and monthly amount, emergency-fund months and savings, and existing RA or TFSA balances. You can go back, change an answer from the summary, or start again.
-- The summary lists the steps in order, each with a key figure and a short reason. Take-home pay always comes first.
-  - Retire early: take-home, the monthly amount needed to retire on your target income, RA tax deduction, TFSA refund, budget fit.
-  - Pay less tax: take-home, RA tax deduction, putting the refund into a TFSA, budget fit.
-  - Build tax-free savings: take-home, the TFSA plan (age the target is reached), budget fit.
-  - Emergency fund: take-home, the emergency-fund target and how long it takes, budget fit.
-  - Buy a home: take-home and what housing can cost in your budget.
-- Assumptions (listed on the summary): no medical aid and no other deductions. The risk choice maps to CPI plus 2, 5 or 7 percentage points and can be changed in the calculators. The retirement return is the lower of that and CPI plus 3. Essentials are taken as 50% of take-home pay. The TFSA balance you enter is treated as contributions already made. Planning horizons depend on the goal.
-- Open in X: each step opens a calculator with the figures filled in. Retirement, RA, Budget and Journey receive them through `PlanContextStore` handoffs, with a "From Plan" chip and Undo. Pay has no chip because Pay owns the inputs, so "Open in Pay" sets the Salary inputs directly.
-- Buy a home shows the housing share of your budget and has no "Open in" button. A note points to the Toolbox, which has a home-loan calculator (`/toolbox/home-loan`); the Plan Builder does not send figures to it.
-- Answers are kept for the tab’s session. The dashboard Plan tile shows where you are (start, continue or view your plan) and contains no money figures. Estimates only.
+`core/engine/advisor.ts` holds the rules, in order of urgency: spending more than you earn, a starter
+emergency fund, expensive debt (above prime plus 3%), the employer match, an RA top-up within your
+unused deduction, the tax-free limit, a full emergency fund, the s6B credit, extra bond payments,
+the retirement gap, investing what is left, life and disability cover, the two-pot warning and a will.
+
+The health score is out of 100: saving 25, emergency fund 20, debt 20, retirement 25, protection 10.
+
+Providers, fees and the thresholds are in `src/assets/data/products.json`, each with a source link and
+the date the file was checked. Fees change, so check them and update the file now and then.
 
 ## Toolbox
 
 - The Toolbox (`/toolbox`) lists four calculators, each its own lazy route: Emergency fund (`/toolbox/emergency-fund`), Home loan (`/toolbox/home-loan`), Two-pot withdrawal (`/toolbox/two-pot-withdrawal`) and TFSA vs taxable account (`/toolbox/tfsa-vs-taxable`). The rail keeps Toolbox lit on all of them. Each starts from an example until you change something; Reset returns to it. Kept for the tab’s session.
 - Engine modules in `core/engine` (pure TypeScript, tax numbers read from the tax-year file): `emergency-fund.ts`, `home-loan.ts`, `two-pot.ts`, `investment-tax.ts` (interest exemption, dividends tax, capital gains tax) and `tfsa-vs-discretionary.ts`. The `core/toolbox` folder holds the inputs and their limits, one estimator per tool and `ToolboxStore`. Pages only format what the store returns.
 - Inputs that exist on the Pay page (gross pay, taxable income, age, medical members, marginal rate) follow it until you edit them on a tool, and then stop following. Rate defaults come from the rates data (savings at the repo rate, bond at prime, growth at CPI plus 5 points) and are 0 without rates.
-- Emergency fund: the target is monthly essentials times the months you choose. Interest is a yearly rate divided by 12 and credited monthly, and each month's saving is paid in at the end of the month. It shows the months to the goal with and without interest, progress and a balance chart. "Use my Budget needs" fills the essentials from the Budget, and Send to Budget carries the months, savings so far and monthly saving to the Budget, which shows them with a "From Emergency fund" chip and Undo. Home loan, Two-pot and TFSA have no Send to; they offer plain links to Pay, Budget, RA and Journey.
 - Home loan: the bond rate is a nominal yearly rate divided by 12 (the way banks quote it), and defaults to prime. "What can I afford" gives the largest bond that fits; "Repayment for a price" gives the instalment for a price and deposit. The 30% rule of thumb caps debt repayments at 30% of gross pay; rates, levies and insurance are shown in the monthly cost but not counted against it. It is a rule of thumb, not a bank guarantee, and banks run their own checks.
 - Two-pot withdrawal: SARS adds a savings-pot withdrawal to taxable income and taxes it at the marginal rate, not with the retirement lump-sum tables ([SARS](https://www.sars.gov.za/media-release/tax-implications-of-withdrawing-from-two-pot-retirement-system/)). The minimum is R2 000 (read from the tax-year file; below it the page shows only a message), one withdrawal a tax year, and only what the savings pot holds. The tax is the difference in tax after rebates and the medical credit with and without the withdrawal, so unused rebates absorb the first rands. It shows the brackets the money lands in, net cash, the effective rate, and the true cost in today's money (tax now plus the growth the money would have earned to retirement). Growth is a real yearly rate on top of inflation. The fund may withhold at another rate and settle on assessment, and fund fees are not modelled.
 - TFSA vs taxable account: money goes in at the start of each year and the return is an effective yearly rate. In the taxable account interest (above the age-based exemption) and dividends (withholding tax) are taxed every year, while capital gains are taxed once, at the end, with the yearly exclusion and inclusion rate. The split of the return into interest, dividends and growth is an illustration. A flat marginal rate is used. Money over the yearly or lifetime TFSA limit is invested in a taxable account in the TFSA column, so both columns invest the same cash; the 40% over-contribution penalty is not modelled here (the Journey shows it). Dividends are assumed local.
@@ -331,7 +313,7 @@ Nothing is sent anywhere. The scripts only read public [SARS](https://www.sars.g
 - BEM names with an `rw-` prefix (`rw-card__title--muted`).
 - Low specificity: one class per rule, no ids, no `!important`. Prefer a new modifier over a stronger selector.
 - Design tokens are CSS custom properties in `_tokens.scss`. Dark overrides use the single `[data-theme='dark']` selector on `<html>`.
-- Shared mixins (glass surface, focus ring, pill button, visually hidden, breakpoints, reduced motion) live in `_mixins.scss`.
+- Shared mixins (card surface, focus ring, pill button, visually hidden, breakpoints, reduced motion) live in `_mixins.scss`.
 - Shared UI uses `ViewEncapsulation.None` with styles in the global partials. Route-only styles sit next to their component.
 
 ## Accessibility

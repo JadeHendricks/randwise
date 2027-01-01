@@ -75,3 +75,16 @@
 - With a profile the dashboard shows this month, health, the next three actions, net worth, goals
   and tax dates. Without one it shows the calculator tiles.
 - /plan is the full action plan. The Plan Builder, "Send to" and the "From" chips are gone.
+
+## Task 13: final pass (done)
+
+- Audited all 16 pages at 320, 375, 768 and 1280 px in both themes with a sample profile: no
+  overflow, small targets, running animations under reduced motion or page errors. Keyboard focus is
+  visible. All 148 contrast pairs pass. Initial bundle 370.71 kB.
+- README rewritten for the advisor.
+
+## Open follow-ups
+
+- Delete the unused handoff code in the plan stores and slices.
+- Check Pay against a real payslip or the SARS calculator.
+- Review provider fees in `products.json`; etfSA's is unverified.
